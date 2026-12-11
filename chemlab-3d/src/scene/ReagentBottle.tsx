@@ -1,11 +1,10 @@
 import { useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Reagent } from '../engine/types';
 import { useLab } from '../store/lab';
 import { dragState } from '../interaction/dragState';
-import { useReagentBottleModel } from './modelAssets';
-import { ModelBoundary, FallbackBottle } from './ModelBoundary';
+import { BottleLabel } from './ShelfBottles';
 
 /** 第 i 个试剂瓶在架上的位置。 */
 export function bottlePosition(i: number): [number, number, number] {
@@ -33,12 +32,7 @@ export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {
     }
   };
 
-  useFrame(() => {
-    if (groupRef.current) {
-      const target = hovered ? 0.008 : 0;
-      groupRef.current.position.y += (pos[1] + target - groupRef.current.position.y) * 0.15;
-    }
-  });
+
 
   return (
     <group
@@ -48,9 +42,13 @@ export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {
       onPointerOver={(e) => { e.stopPropagation(); hoverReagent(reg.id); document.body.style.cursor = 'grab'; }}
       onPointerOut={() => { hoverReagent(null); document.body.style.cursor = ''; }}
     >
-      <ModelBoundary fallback={<FallbackBottle reg={reg} />}>
-        <BottleModel reg={reg} />
-      </ModelBoundary>
+      {/* 玻璃/瓶盖/危险环由 ShelfBottles 静态合并渲染，这里只放标签 */}
+      <BottleLabel reg={reg} />
+      {/* 透明命中体：保证指针可拾取 */}
+      <mesh position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[0.037, 0.037, 0.12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
 
       {/* 液体内容物（瓶身内腔 0.008~0.058） */}
       {frac > 0.01 && reg.state === 'liquid' && (
@@ -106,9 +104,3 @@ export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {
   );
 }
 
-/** 仅负责调用 GLB hook，便于被错误边界包裹。 */
-function BottleModel({ reg }: { reg: Reagent }) {
-  const quality = useLab((s) => s.quality);
-  const model = useReagentBottleModel(reg, quality);
-  return <primitive object={model} dispose={null} />;
-}

@@ -3,6 +3,7 @@ import { CameraRig } from './CameraRig';
 import { Bench } from './Bench';
 import { Glassware } from './Glassware';
 import { ReagentBottle } from './ReagentBottle';
+import { ShelfBottles } from './ShelfBottles';
 import { PerformanceGovernor } from './PerformanceGovernor';
 import { REAGENTS } from '../engine/resolver';
 import { CONTAINER_POS, type ContainerId } from '../store/lab';
@@ -29,6 +30,7 @@ export function Lab() {
       <Lighting />
       <CameraRig />
       <Bench />
+      <ShelfBottles />
       {REAGENTS.map((r, i) => (
         <ReagentBottle key={r.id} reg={r} index={i} />
       ))}
