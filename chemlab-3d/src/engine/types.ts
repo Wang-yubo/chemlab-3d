@@ -77,6 +77,8 @@ export interface Reaction {
   name: string;
   reactants: ReactantSpec[];
   orderSensitive?: boolean;
+  /** 反应动力学：诱导期（秒）与速率倍率，缺省为立即、1× */
+  kinetics?: { induction?: number; rate?: number };
   conditions?: Conditions;
   outcome: Outcome;
   hazardType?: 'explosion' | 'toxic' | 'violent';

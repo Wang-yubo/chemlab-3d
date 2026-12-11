@@ -143,6 +143,7 @@ export class RuleResolver implements ReactionResolver {
       if (residueAmount(state, 'agcl') > 0 && !fired.has('rule-complex-agcl')) {
         const reaction: Reaction = {
           id: 'rule-complex-agcl',
+          kinetics: {"induction":0.15,"rate":0.7},
           name: '氯化银溶解',
           reactants: [{ reagent: 'ammonia', min: 3 }],
           outcome: 'success-compound',
@@ -167,6 +168,7 @@ export class RuleResolver implements ReactionResolver {
       if (residueAmount(state, 'cuoh2') > 0 && !fired.has('rule-complex-cuoh2')) {
         const reaction: Reaction = {
           id: 'rule-complex-cuoh2',
+          kinetics: {"induction":0.15,"rate":0.7},
           name: '氢氧化铜溶解（深蓝溶液）',
           reactants: [{ reagent: 'ammonia', min: 3 }],
           outcome: 'success-compound',
@@ -203,6 +205,7 @@ export class RuleResolver implements ReactionResolver {
       ])];
       const reaction: Reaction = {
         id: 'rule-redox-mnfe',
+          kinetics: {"induction":0.1,"rate":0.8},
         name: '高锰酸钾氧化亚铁（紫色褪去）',
         reactants: reactantSpecs(reagents),
         outcome: 'success-compound',
@@ -238,6 +241,7 @@ export class RuleResolver implements ReactionResolver {
       ])];
       const reaction: Reaction = {
         id: 'rule-redox-iodide-bleach',
+          kinetics: {"induction":0.15,"rate":1},
         name: '碘离子被氧化（溶液变棕黄）',
         reactants: reactantSpecs(reagents),
         outcome: 'success-compound',
@@ -269,6 +273,7 @@ export class RuleResolver implements ReactionResolver {
       ])];
       const reaction: Reaction = {
         id: 'rule-redox-iodide-fe3',
+          kinetics: {"induction":0.1,"rate":0.9},
         name: '铁离子氧化碘离子',
         reactants: reactantSpecs(reagents),
         outcome: 'success-compound',
@@ -362,6 +367,7 @@ export class RuleResolver implements ReactionResolver {
         const reaction: Reaction = {
           id,
           name: '酸碱中和',
+          kinetics: { induction: 0, rate: 0.9 },
           reactants: reactantSpecs(reagents),
           outcome: 'success-compound',
           reactionType: '规则推演 · 中和',
@@ -479,6 +485,7 @@ export class RuleResolver implements ReactionResolver {
         const solution = [...new Set([...(pool.sources['Fe^3+'] ?? []), 'cu'])];
         const reaction: Reaction = {
           id: 'rule-redox-fe3-cu',
+          kinetics: {"induction":0.3,"rate":0.6},
           name: '三价铁溶解铜',
           reactants: reactantSpecs(solution),
           outcome: 'success-compound',
@@ -508,6 +515,7 @@ export class RuleResolver implements ReactionResolver {
         const solution = [...new Set([...(pool.sources['Fe^3+'] ?? []), 'zn'])];
         const reaction: Reaction = {
           id: 'rule-redox-fe3-zn',
+          kinetics: {"induction":0.25,"rate":0.65},
           name: '三价铁溶解锌',
           reactants: reactantSpecs(solution),
           outcome: 'success-compound',

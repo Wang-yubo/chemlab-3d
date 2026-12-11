@@ -333,3 +333,38 @@ describe('第二批：按容器解锁并行操作', () => {
     expect(useLab.getState().activeTimeline?.containerId).toBe('testtube');
   });
 });
+
+describe('第五批：新挑战判定', () => {
+  it('高锰酸钾氧化亚铁达成挑战', () => {
+    useLab.getState().resetLab();
+    useLab.setState({ challenges: {} });
+    const st = useLab.getState();
+    st.pourExact('h2so4', 'beaker', 10);
+    st.pourExact('feso4', 'beaker', 10);
+    st.pourExact('kmno4', 'beaker', 5);
+    useLab.getState().finishTimeline();
+    expect(useLab.getState().challenges['permanganate-iron']).toBe(true);
+  });
+
+  it('碘析出达成挑战', () => {
+    useLab.getState().resetLab();
+    useLab.setState({ challenges: {} });
+    const st = useLab.getState();
+    st.pourExact('fecl3', 'beaker', 10);
+    st.pourExact('ki', 'beaker', 10);
+    useLab.getState().finishTimeline();
+    expect(useLab.getState().challenges['iodine-clock']).toBe(true);
+  });
+
+  it('氨水溶解沉淀达成挑战', () => {
+    useLab.getState().resetLab();
+    useLab.setState({ challenges: {} });
+    const st = useLab.getState();
+    st.pourExact('agno3', 'beaker', 5);
+    st.pourExact('nacl', 'beaker', 5);
+    useLab.getState().finishTimeline();
+    st.pourExact('ammonia', 'beaker', 10);
+    useLab.getState().finishTimeline();
+    expect(useLab.getState().challenges['precipitate-dissolve']).toBe(true);
+  });
+});

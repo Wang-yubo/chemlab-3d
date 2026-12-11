@@ -688,3 +688,42 @@ describe('第四批：新增试剂与氧化还原规则', () => {
     expect(ki.state).toBe('liquid');
   });
 });
+
+describe('第五批：反应动力学调度', () => {
+  const mk = (timeline: any[], kinetics?: any) => ({
+    id: 't', name: 't', reactants: [], outcome: 'success-phenomenon', timeline, resultCard: {}, kinetics,
+  }) as any;
+
+  it('默认无诱导期、速率 1×', async () => {
+    const { scheduleReaction } = await import('../../effects/schedule');
+    const s = scheduleReaction(mk([{ at: 0, effect: 'sound' }, { at: 1, duration: 3, effect: 'bubbles' }]));
+    expect(s.induction).toBe(0);
+    expect(s.rate).toBe(1);
+    expect(s.effects[1].startAt).toBe(1);
+    expect(s.effects[1].playDuration).toBe(3);
+    expect(s.end).toBe(4);
+  });
+
+  it('诱导期推迟所有特效', async () => {
+    const { scheduleReaction } = await import('../../effects/schedule');
+    const s = scheduleReaction(mk([{ at: 0, effect: 'sound' }, { at: 2, duration: 2, effect: 'bubbles' }], { induction: 0.5 }));
+    expect(s.effects[0].startAt).toBe(0.5);
+    expect(s.effects[1].startAt).toBe(2.5);
+    expect(s.end).toBe(4.5);
+  });
+
+  it('速率 2× 时起始时刻与持续时间减半', async () => {
+    const { scheduleReaction } = await import('../../effects/schedule');
+    const s = scheduleReaction(mk([{ at: 2, duration: 4, effect: 'bubbles' }], { rate: 2 }));
+    expect(s.effects[0].startAt).toBe(1);
+    expect(s.effects[0].playDuration).toBe(2);
+    expect(s.end).toBe(3);
+  });
+
+  it('速率下限保护（非法值不导致除零）', async () => {
+    const { scheduleReaction } = await import('../../effects/schedule');
+    const s = scheduleReaction(mk([{ at: 1, duration: 1, effect: 'sound' }], { rate: 0 }));
+    expect(s.rate).toBeGreaterThanOrEqual(0.1);
+    expect(Number.isFinite(s.end)).toBe(true);
+  });
+});

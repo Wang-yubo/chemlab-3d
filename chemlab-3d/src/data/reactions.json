@@ -1,6 +1,7 @@
 [
   {
-    "id": "cuso4-naoh", "name": "蓝色絮状沉淀", "specificity": 10,
+    "id": "cuso4-naoh",
+    "kinetics": {"induction":0.15,"rate":0.85}, "name": "蓝色絮状沉淀", "specificity": 10,
     "reactants": [{ "reagent": "cuso4", "min": 5 }, { "reagent": "naoh", "min": 2 }],
     "outcome": "success-compound", "reactionType": "复分解",
     "products": [{ "name": "氢氧化铜", "formula": "Cu(OH)₂", "state": "precipitate", "color": "#4fc3f7" }],
@@ -114,7 +115,8 @@
     "resultCard": { "funFact": "汽水里的气泡、面包的蓬松，都和二氧化碳有关。", "safety": "大量气体产生时不要密封容器，防止憋压。" }
   },
   {
-    "id": "h2o2-mno2", "name": "催化分解制氧气", "specificity": 10,
+    "id": "h2o2-mno2",
+    "kinetics": {"induction":0.1,"rate":1}, "name": "催化分解制氧气", "specificity": 10,
     "reactants": [{ "reagent": "h2o2", "min": 5 }, { "reagent": "mno2", "min": 0.3 }],
     "outcome": "success-compound", "reactionType": "分解",
     "products": [{ "name": "氧气", "formula": "O₂", "state": "gas" }],
@@ -225,7 +227,8 @@
     "resultCard": { "what": "看不出颜色变化，但温度计明显上升，杯口冒出淡淡水汽。", "why": "H⁺ 与 OH⁻ 结合成水，放出中和热。没有指示剂时，中和反应「默默无闻」。", "funFact": "加一滴酚酞就能看到红色褪去的视觉信号——试试不同的加入顺序。" }
   },
   {
-    "id": "ethanol-ignite", "name": "乙醇燃烧", "specificity": 18,
+    "id": "ethanol-ignite",
+    "kinetics": {"induction":0.1,"rate":1}, "name": "乙醇燃烧", "specificity": 18,
     "reactants": [{ "reagent": "ethanol", "min": 10 }],
     "conditions": { "ignite": true },
     "outcome": "success-compound", "reactionType": "氧化（燃烧）",
@@ -241,7 +244,8 @@
     "resultCard": { "what": "液面上方燃起淡蓝色火焰，杯壁发热，杯口有水汽。", "why": "乙醇蒸气与氧气发生燃烧，生成二氧化碳和水，放出大量热。", "funFact": "酒精灯火焰外焰温度最高，加热时应该用外焰。", "safety": "现实中严禁向燃着的酒精灯添加酒精！" }
   },
   {
-    "id": "mg-ignite", "name": "镁条燃烧", "specificity": 19,
+    "id": "mg-ignite",
+    "kinetics": {"induction":0.15,"rate":1}, "name": "镁条燃烧", "specificity": 19,
     "reactants": [{ "reagent": "mg", "min": 0.2 }],
     "conditions": { "ignite": true },
     "outcome": "success-compound", "reactionType": "化合",
@@ -289,7 +293,8 @@
     "resultCard": { "what": "蓝色絮状沉淀逐渐变成黑色。", "why": "氢氧化铜受热分解，生成黑色氧化铜和水。", "funFact": "你完成了两步连续实验：先制沉淀，再热分解——这就是探索的乐趣！" }
   },
   {
-    "id": "na-water", "name": "钠入水爆炸", "specificity": 30,
+    "id": "na-water",
+    "kinetics": {"induction":0.35,"rate":1}, "name": "钠入水爆炸", "specificity": 30,
     "reactants": [{ "reagent": "na", "min": 0.2 }, { "reagent": "water", "min": 10 }],
     "outcome": "fail-hazard", "hazardType": "explosion",
     "equation": "2Na + 2H₂O → 2NaOH + H₂↑（剧烈放热，氢气爆鸣）",
@@ -303,7 +308,8 @@
     "resultCard": { "what": "钠粒在水面剧烈反应，嘶嘶作响后发生爆鸣，烧杯炸裂！", "why": "钠是极活泼金属，遇水瞬间置换出氢气并放出大量热，氢气被点燃发生爆鸣。", "safety": "现实中钠必须保存在煤油里，用镊子取用、滤纸吸干，严禁投入水中！" }
   },
   {
-    "id": "bleach-toilet", "name": "毒气警报", "specificity": 30,
+    "id": "bleach-toilet",
+    "kinetics": {"induction":0.2,"rate":1}, "name": "毒气警报", "specificity": 30,
     "reactants": [{ "reagent": "bleach", "min": 5 }, { "reagent": "toilet-cleaner", "min": 5 }],
     "outcome": "fail-hazard", "hazardType": "toxic",
     "equation": "NaClO + 2HCl → NaCl + Cl₂↑ + H₂O",

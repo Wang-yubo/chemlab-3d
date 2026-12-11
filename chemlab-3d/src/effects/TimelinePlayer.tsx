@@ -4,6 +4,7 @@ import { useLab, CONTAINER_POS, type ContainerId } from '../store/lab';
 import { fillRatio, mixHex } from '../engine/color';
 import type { EffectSpec } from '../engine/types';
 import { effectBus } from './bus';
+import { scheduleReaction, type ReactionSchedule } from './schedule';
 import { playSound } from '../audio/synth';
 
 interface Tween {
@@ -21,6 +22,7 @@ interface Tween {
 export function TimelinePlayer() {
   const firedRef = useRef<boolean[]>([]);
   const keyRef = useRef<string | null>(null);
+  const schedRef = useRef<ReactionSchedule | null>(null);
   const tweensRef = useRef<Tween[]>([]);
   const tickAcc = useRef(0);
 
@@ -48,14 +50,18 @@ export function TimelinePlayer() {
     const key = `${tl.reaction.id}:${tl.start}`;
     if (key !== keyRef.current) {
       keyRef.current = key;
-      firedRef.current = tl.reaction.timeline.map(() => false);
+      const sched = scheduleReaction(tl.reaction);
+      schedRef.current = sched;
+      firedRef.current = sched.effects.map(() => false);
       tweensRef.current = [];
     }
+    const sched = schedRef.current;
+    if (!sched) return;
     const elapsed = (performance.now() - tl.start) / 1000;
-    tl.reaction.timeline.forEach((ef, i) => {
-      if (!firedRef.current[i] && elapsed >= ef.at) {
+    sched.effects.forEach((ef, i) => {
+      if (!firedRef.current[i] && elapsed >= ef.startAt) {
         firedRef.current[i] = true;
-        dispatch(ef, tl.containerId, tweensRef.current);
+        dispatch({ ...ef, duration: ef.playDuration }, tl.containerId, tweensRef.current);
       }
     });
     const now = performance.now();
@@ -67,8 +73,7 @@ export function TimelinePlayer() {
       }
       return k < 1;
     });
-    const end = Math.max(...tl.reaction.timeline.map((e) => e.at + (e.duration ?? 0)));
-    if (elapsed > end + 0.4) s.finishTimeline();
+    if (elapsed > sched.end + 0.4) s.finishTimeline();
   });
 
   return null;
