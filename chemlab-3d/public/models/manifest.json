@@ -1,0 +1,38 @@
+[
+  {
+    "name": "beaker",
+    "file": "models/beaker.glb",
+    "bytes": 346496,
+    "tris": 9318
+  },
+  {
+    "name": "flask",
+    "file": "models/flask.glb",
+    "bytes": 240436,
+    "tris": 8246
+  },
+  {
+    "name": "testtube",
+    "file": "models/testtube.glb",
+    "bytes": 86912,
+    "tris": 4146
+  },
+  {
+    "name": "bottle",
+    "file": "models/bottle.glb",
+    "bytes": 59216,
+    "tris": 2602
+  },
+  {
+    "name": "cap",
+    "file": "models/cap.glb",
+    "bytes": 23188,
+    "tris": 877
+  },
+  {
+    "name": "stir_rod",
+    "file": "models/stir_rod.glb",
+    "bytes": 19944,
+    "tris": 1034
+  }
+]

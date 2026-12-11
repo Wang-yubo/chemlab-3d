@@ -1,0 +1,354 @@
+[
+  {
+    "id": "cuso4-naoh", "name": "蓝色絮状沉淀", "specificity": 10,
+    "reactants": [{ "reagent": "cuso4", "min": 5 }, { "reagent": "naoh", "min": 2 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "氢氧化铜", "formula": "Cu(OH)₂", "state": "precipitate", "color": "#4fc3f7" }],
+    "residue": { "id": "cuoh2", "color": "#4fc3f7", "style": "flocculent", "amount": 0.8 },
+    "equation": "CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄",
+    "timeline": [
+      { "at": 0, "effect": "turbidity", "duration": 2, "params": { "to": 0.6 } },
+      { "at": 0.3, "effect": "precipitate", "duration": 9, "params": { "color": "#4fc3f7", "style": "flocculent", "amount": 0.8, "settle": 6 } },
+      { "at": 0.3, "effect": "liquidColor", "duration": 3, "params": { "to": "#7fb8e6" } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } },
+      { "at": 0.5, "effect": "cameraPush", "duration": 3 }
+    ],
+    "resultCard": { "funFact": "氢氧化铜加热会分解成黑色的氧化铜——把这份沉淀加热到 80℃ 以上试试？", "safety": "铜盐对水体有害，废液应回收处理。" }
+  },
+  {
+    "id": "fecl3-naoh", "name": "红褐色沉淀", "specificity": 10,
+    "reactants": [{ "reagent": "fecl3", "min": 5 }, { "reagent": "naoh", "min": 2 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "氢氧化铁", "formula": "Fe(OH)₃", "state": "precipitate", "color": "#8a3324" }],
+    "residue": { "id": "feoh3", "color": "#8a3324", "style": "flocculent", "amount": 0.8 },
+    "equation": "FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl",
+    "timeline": [
+      { "at": 0, "effect": "turbidity", "duration": 2, "params": { "to": 0.7 } },
+      { "at": 0.3, "effect": "precipitate", "duration": 9, "params": { "color": "#8a3324", "style": "flocculent", "amount": 0.8, "settle": 6 } },
+      { "at": 0.3, "effect": "liquidColor", "duration": 3, "params": { "to": "#d7e4ea" } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "funFact": "氢氧化铁胶体可以吸附水中悬浮杂质，是净水剂的原理之一。", "safety": "铁盐废液避免直接倒入下水道。" }
+  },
+  {
+    "id": "agno3-nacl", "name": "白色细粒沉淀", "specificity": 10,
+    "reactants": [{ "reagent": "agno3", "min": 3 }, { "reagent": "nacl", "min": 3 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "氯化银", "formula": "AgCl", "state": "precipitate", "color": "#ececec" }],
+    "residue": { "id": "agcl", "color": "#ececec", "style": "granular", "amount": 0.6 },
+    "equation": "AgNO₃ + NaCl → AgCl↓ + NaNO₃",
+    "timeline": [
+      { "at": 0, "effect": "turbidity", "duration": 1.5, "params": { "to": 0.8 } },
+      { "at": 0.2, "effect": "precipitate", "duration": 7, "params": { "color": "#ececec", "style": "granular", "amount": 0.6, "settle": 3.5 } },
+      { "at": 5, "effect": "precipitateColor", "duration": 6, "params": { "from": "#ececec", "to": "#9a8fa8" } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "funFact": "氯化银见光会慢慢变灰紫色——照相术的祖先就是它。", "safety": "银盐会使皮肤留下黑色斑点，操作需戴手套。" }
+  },
+  {
+    "id": "bacl2-h2so4", "name": "白色沉淀（硫酸钡）", "specificity": 10,
+    "reactants": [{ "reagent": "bacl2", "min": 3 }, { "reagent": "h2so4", "min": 3 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "硫酸钡", "formula": "BaSO₄", "state": "precipitate", "color": "#f0f0f0" }],
+    "residue": { "id": "baso4", "color": "#f0f0f0", "style": "granular", "amount": 0.6 },
+    "equation": "BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl",
+    "timeline": [
+      { "at": 0, "effect": "turbidity", "duration": 1.5, "params": { "to": 0.85 } },
+      { "at": 0.2, "effect": "precipitate", "duration": 7, "params": { "color": "#f0f0f0", "style": "granular", "amount": 0.6, "settle": 3 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "funFact": "硫酸钡不溶于酸，医院「钡餐」造影用的就是它。", "safety": "可溶性钡盐剧毒，硫酸钡沉淀虽无毒，废液仍需回收。" }
+  },
+  {
+    "id": "na2co3-limewater", "name": "石灰水变浑浊", "specificity": 10,
+    "reactants": [{ "reagent": "na2co3", "min": 3 }, { "reagent": "limewater", "min": 5 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "碳酸钙", "formula": "CaCO₃", "state": "precipitate", "color": "#f2f2ee" }],
+    "residue": { "id": "caco3", "color": "#f2f2ee", "style": "granular", "amount": 0.5 },
+    "equation": "Na₂CO₃ + Ca(OH)₂ → CaCO₃↓ + 2NaOH",
+    "timeline": [
+      { "at": 0, "effect": "turbidity", "duration": 2, "params": { "to": 0.75 } },
+      { "at": 0.2, "effect": "precipitate", "duration": 8, "params": { "color": "#f2f2ee", "style": "granular", "amount": 0.5, "settle": 4 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "funFact": "钟乳石、大理石、鸡蛋壳的主要成分都是碳酸钙。", "safety": "反应后溶液含氢氧化钠，显碱性，避免接触皮肤。" }
+  },
+  {
+    "id": "zn-hcl", "name": "锌粒冒气泡", "specificity": 8,
+    "reactants": [{ "reagent": "zn", "min": 1 }, { "reagent": "hcl", "min": 5 }],
+    "outcome": "success-compound", "reactionType": "置换",
+    "products": [{ "name": "氢气", "formula": "H₂", "state": "gas" }, { "name": "氯化锌", "formula": "ZnCl₂", "state": "solution" }],
+    "equation": "Zn + 2HCl → ZnCl₂ + H₂↑",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 9, "params": { "rate": 120, "size": 1, "nucleation": "solid" } },
+      { "at": 0, "effect": "temperature", "duration": 8, "params": { "delta": 8 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } },
+      { "at": 0.5, "effect": "cameraPush", "duration": 3 }
+    ],
+    "resultCard": { "funFact": "这是实验室制取氢气的经典方法，氢气是最轻的气体。", "safety": "氢气易燃易爆，收集时远离明火。" }
+  },
+  {
+    "id": "mg-hcl", "name": "镁条剧烈冒泡", "specificity": 9,
+    "reactants": [{ "reagent": "mg", "min": 0.2 }, { "reagent": "hcl", "min": 5 }],
+    "outcome": "success-compound", "reactionType": "置换",
+    "products": [{ "name": "氢气", "formula": "H₂", "state": "gas" }, { "name": "氯化镁", "formula": "MgCl₂", "state": "solution" }],
+    "equation": "Mg + 2HCl → MgCl₂ + H₂↑",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 7, "params": { "rate": 320, "size": 1.2, "violent": true, "nucleation": "solid" } },
+      { "at": 0, "effect": "temperature", "duration": 6, "params": { "delta": 25 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz-loud" } }
+    ],
+    "resultCard": { "funFact": "镁比锌活泼得多，所以气泡剧烈得多，试管还会发烫。", "safety": "反应放热明显，容器可能烫手。" }
+  },
+  {
+    "id": "na2co3-hcl", "name": "大量二氧化碳气泡", "specificity": 9,
+    "reactants": [{ "reagent": "na2co3", "min": 3 }, { "reagent": "hcl", "min": 5 }],
+    "outcome": "success-compound", "reactionType": "复分解",
+    "products": [{ "name": "二氧化碳", "formula": "CO₂", "state": "gas" }],
+    "equation": "Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 7, "params": { "rate": 260, "size": 1.3, "violent": true } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz-loud" } },
+      { "at": 0.3, "effect": "cameraPush", "duration": 3 }
+    ],
+    "resultCard": { "funFact": "汽水里的气泡、面包的蓬松，都和二氧化碳有关。", "safety": "大量气体产生时不要密封容器，防止憋压。" }
+  },
+  {
+    "id": "h2o2-mno2", "name": "催化分解制氧气", "specificity": 10,
+    "reactants": [{ "reagent": "h2o2", "min": 5 }, { "reagent": "mno2", "min": 0.3 }],
+    "outcome": "success-compound", "reactionType": "分解",
+    "products": [{ "name": "氧气", "formula": "O₂", "state": "gas" }],
+    "equation": "2H₂O₂ —MnO₂→ 2H₂O + O₂↑",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 9, "params": { "rate": 220, "size": 1.1, "nucleation": "solid" } },
+      { "at": 0, "effect": "temperature", "duration": 8, "params": { "delta": 15 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz-loud" } }
+    ],
+    "resultCard": { "funFact": "二氧化锰是催化剂：反应前后质量和化学性质都不变，黑色粉末还在杯底。", "safety": "氧气助燃，带火星的木条会复燃。" }
+  },
+  {
+    "id": "phenol-then-naoh", "name": "酚酞遇碱变红（先指示剂）", "specificity": 12, "orderSensitive": true,
+    "reactants": [{ "reagent": "phenolphthalein", "min": 0.2 }, { "reagent": "naoh", "min": 2 }],
+    "outcome": "success-phenomenon", "reactionType": "指示剂变色",
+    "equation": "酚酞（无色）—OH⁻→ 酚酞（红色）",
+    "timeline": [
+      { "at": 0, "effect": "diffusion", "duration": 2, "params": { "color": "#e0356f" } },
+      { "at": 0, "effect": "liquidColor", "duration": 1.6, "params": { "to": "#e0356f" } },
+      { "at": 0, "effect": "sound", "params": { "id": "drop" } }
+    ],
+    "resultCard": { "what": "无色溶液迅速染成玫红色。", "why": "酚酞在 pH>8.2 的碱性环境中结构改变而显红色。先加指示剂再加碱，红色在碱液扩散处瞬间绽放。", "funFact": "再滴加足量稀盐酸，红色会褪去——中和反应的经典演示。" }
+  },
+  {
+    "id": "naoh-then-phenol", "name": "酚酞遇碱变红（先碱）", "specificity": 12, "orderSensitive": true,
+    "reactants": [{ "reagent": "naoh", "min": 2 }, { "reagent": "phenolphthalein", "min": 0.2 }],
+    "outcome": "success-phenomenon", "reactionType": "指示剂变色",
+    "equation": "酚酞（无色）—OH⁻→ 酚酞（红色）",
+    "timeline": [
+      { "at": 0, "effect": "diffusion", "duration": 2.5, "params": { "color": "#e0356f" } },
+      { "at": 0.2, "effect": "liquidColor", "duration": 2.6, "params": { "to": "#e0356f" } },
+      { "at": 0, "effect": "sound", "params": { "id": "drop" } }
+    ],
+    "resultCard": { "what": "指示剂液滴入水后，红色以色丝状缓缓晕开。", "why": "碱液早已就位，酚酞液滴落入后逐层扩散显色，过程比「先酚酞后碱」更舒缓。", "funFact": "加入顺序不同，现象节奏也不同——这就是顺序敏感反应。" }
+  },
+  {
+    "id": "phenol-red-hcl", "name": "红色褪去（中和）", "specificity": 20,
+    "reactants": [{ "reagent": "phenolphthalein", "min": 0.2 }, { "reagent": "naoh", "min": 2 }, { "reagent": "hcl", "min": 5 }],
+    "outcome": "success-phenomenon", "reactionType": "中和",
+    "equation": "HCl + NaOH → NaCl + H₂O（酚酞红→无色）",
+    "timeline": [
+      { "at": 0, "effect": "liquidColor", "duration": 2.2, "params": { "to": "#d7e4ea" } },
+      { "at": 0, "effect": "temperature", "duration": 5, "params": { "delta": 12 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "what": "玫红色缓缓褪为无色，溶液微微发热。", "why": "盐酸中和了氢氧化钠，pH 降到 8.2 以下，酚酞恢复无色结构。", "funFact": "这就是酸碱中和滴定终点的判断原理。" }
+  },
+  {
+    "id": "litmus-acid", "name": "石蕊遇酸变红", "specificity": 12,
+    "reactants": [{ "reagent": "litmus", "min": 0.2 }, { "anyOf": ["hcl", "h2so4", "acetic", "toilet-cleaner"], "min": 3 }],
+    "outcome": "success-phenomenon", "reactionType": "指示剂变色",
+    "equation": "石蕊（紫）—H⁺→ 石蕊（红）",
+    "timeline": [
+      { "at": 0, "effect": "diffusion", "duration": 2, "params": { "color": "#d0342c" } },
+      { "at": 0, "effect": "liquidColor", "duration": 2, "params": { "to": "#d0342c" } },
+      { "at": 0, "effect": "sound", "params": { "id": "drop" } }
+    ],
+    "resultCard": { "what": "紫色石蕊试液变为红色。", "why": "石蕊是一种有机弱酸指示剂，酸性环境（pH<5）下显红色。", "funFact": "「酸红碱蓝」是石蕊的口诀，和酚酞正好互补。" }
+  },
+  {
+    "id": "litmus-base", "name": "石蕊遇碱变蓝", "specificity": 12,
+    "reactants": [{ "reagent": "litmus", "min": 0.2 }, { "anyOf": ["naoh", "limewater", "ammonia", "na2co3"], "min": 3 }],
+    "outcome": "success-phenomenon", "reactionType": "指示剂变色",
+    "equation": "石蕊（紫）—OH⁻→ 石蕊（蓝）",
+    "timeline": [
+      { "at": 0, "effect": "diffusion", "duration": 2, "params": { "color": "#2f5fd0" } },
+      { "at": 0, "effect": "liquidColor", "duration": 2, "params": { "to": "#2f5fd0" } },
+      { "at": 0, "effect": "sound", "params": { "id": "drop" } }
+    ],
+    "resultCard": { "what": "紫色石蕊试液变为蓝色。", "why": "碱性环境（pH>8）下石蕊显蓝色。碳酸钠虽是盐，水溶液却显碱性。", "funFact": "石蕊提取自地衣，是最古老的酸碱指示剂之一。" }
+  },
+  {
+    "id": "kmno4-h2o2", "name": "高锰酸钾褪色", "specificity": 15,
+    "reactants": [{ "reagent": "kmno4", "min": 2 }, { "reagent": "h2o2", "min": 5 }, { "reagent": "h2so4", "min": 3 }],
+    "outcome": "success-compound", "reactionType": "氧化还原",
+    "products": [{ "name": "氧气", "formula": "O₂", "state": "gas" }, { "name": "硫酸锰", "formula": "MnSO₄", "state": "solution" }],
+    "equation": "2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → K₂SO₄ + 2MnSO₄ + 5O₂↑ + 8H₂O",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 6, "params": { "rate": 180, "size": 1 } },
+      { "at": 0.2, "effect": "liquidColor", "duration": 4, "params": { "to": "#e3d9d2" } },
+      { "at": 0, "effect": "temperature", "duration": 5, "params": { "delta": 10 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "what": "深紫色逐渐褪为近乎无色，同时冒出气泡。", "why": "酸性条件下高锰酸钾把过氧化氢氧化成氧气，自身被还原为几乎无色的 Mn²⁺。", "funFact": "这个反应常用于滴定分析，紫色褪去就是终点信号。" }
+  },
+  {
+    "id": "fecl3-dilute", "name": "黄色变浅（稀释）", "specificity": 4,
+    "reactants": [{ "reagent": "fecl3", "min": 5 }, { "reagent": "water", "min": 30 }],
+    "outcome": "success-phenomenon", "reactionType": "物理稀释",
+    "equation": "无新物质生成（浓度降低）",
+    "timeline": [
+      { "at": 0, "effect": "liquidColor", "duration": 2.5, "params": { "to": "#e2c795" } },
+      { "at": 0, "effect": "diffusion", "duration": 2, "params": { "color": "#e2c795" } }
+    ],
+    "resultCard": { "what": "黄色明显变浅。", "why": "加水只是降低了 Fe³⁺ 浓度，没有新物质生成——稀释是物理变化，不是化学反应。", "funFact": "颜色深浅与离子浓度成正比，这是比色分析的基础。" }
+  },
+  {
+    "id": "hcl-naoh", "name": "中和反应放热", "specificity": 6,
+    "reactants": [{ "reagent": "hcl", "min": 5 }, { "reagent": "naoh", "min": 5 }],
+    "outcome": "success-compound", "reactionType": "中和",
+    "products": [{ "name": "氯化钠", "formula": "NaCl", "state": "solution" }],
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "timeline": [
+      { "at": 0, "effect": "temperature", "duration": 6, "params": { "delta": 22 } },
+      { "at": 1, "effect": "steam", "duration": 5, "params": { "density": 0.3 } },
+      { "at": 0, "effect": "sound", "params": { "id": "fizz" } }
+    ],
+    "resultCard": { "what": "看不出颜色变化，但温度计明显上升，杯口冒出淡淡水汽。", "why": "H⁺ 与 OH⁻ 结合成水，放出中和热。没有指示剂时，中和反应「默默无闻」。", "funFact": "加一滴酚酞就能看到红色褪去的视觉信号——试试不同的加入顺序。" }
+  },
+  {
+    "id": "ethanol-ignite", "name": "乙醇燃烧", "specificity": 18,
+    "reactants": [{ "reagent": "ethanol", "min": 10 }],
+    "conditions": { "ignite": true },
+    "outcome": "success-compound", "reactionType": "氧化（燃烧）",
+    "products": [{ "name": "二氧化碳", "formula": "CO₂", "state": "gas" }, { "name": "水", "formula": "H₂O", "state": "gas" }],
+    "equation": "C₂H₅OH + 3O₂ —点燃→ 2CO₂ + 3H₂O",
+    "timeline": [
+      { "at": 0, "effect": "flame", "duration": 7, "params": { "color": "blue", "height": 0.16 } },
+      { "at": 0, "effect": "temperature", "duration": 6, "params": { "delta": 60 } },
+      { "at": 0.5, "effect": "steam", "duration": 6, "params": { "density": 0.5 } },
+      { "at": 0, "effect": "sound", "params": { "id": "ignite" } },
+      { "at": 0.5, "effect": "cameraPush", "duration": 3 }
+    ],
+    "resultCard": { "what": "液面上方燃起淡蓝色火焰，杯壁发热，杯口有水汽。", "why": "乙醇蒸气与氧气发生燃烧，生成二氧化碳和水，放出大量热。", "funFact": "酒精灯火焰外焰温度最高，加热时应该用外焰。", "safety": "现实中严禁向燃着的酒精灯添加酒精！" }
+  },
+  {
+    "id": "mg-ignite", "name": "镁条燃烧", "specificity": 19,
+    "reactants": [{ "reagent": "mg", "min": 0.2 }],
+    "conditions": { "ignite": true },
+    "outcome": "success-compound", "reactionType": "化合",
+    "products": [{ "name": "氧化镁", "formula": "MgO", "state": "solid", "color": "#f5f5f0" }],
+    "residue": { "id": "mgo", "color": "#f5f5f0", "style": "granular", "amount": 0.3 },
+    "equation": "2Mg + O₂ —点燃→ 2MgO",
+    "timeline": [
+      { "at": 0, "effect": "flash", "duration": 0.4, "params": { "color": "#ffffff", "intensity": 1 } },
+      { "at": 0, "effect": "flame", "duration": 3, "params": { "color": "white", "height": 0.2 } },
+      { "at": 0, "effect": "glow", "duration": 3, "params": { "intensity": 3 } },
+      { "at": 0, "effect": "temperature", "duration": 3, "params": { "delta": 80 } },
+      { "at": 2.8, "effect": "precipitate", "duration": 3, "params": { "color": "#f5f5f0", "style": "granular", "amount": 0.3, "settle": 1 } },
+      { "at": 0, "effect": "sound", "params": { "id": "ignite" } }
+    ],
+    "resultCard": { "what": "耀眼白光闪过，留下白色粉末。", "why": "镁与氧气剧烈化合生成氧化镁，白光温度可达 3000℃ 以上。", "funFact": "早期摄影闪光灯用的就是镁粉。", "safety": "现实中严禁直视镁燃烧的强光，会灼伤视网膜！" }
+  },
+  {
+    "id": "cuso4-evaporate", "name": "蒸发结晶", "specificity": 5,
+    "reactants": [{ "reagent": "cuso4", "min": 20 }],
+    "conditions": { "temperature": [95, 300] },
+    "outcome": "success-compound", "reactionType": "结晶（物理）",
+    "products": [{ "name": "五水硫酸铜", "formula": "CuSO₄·5H₂O", "state": "solid", "color": "#2196f3" }],
+    "equation": "CuSO₄ 溶液 —蒸发→ CuSO₄·5H₂O 晶体",
+    "timeline": [
+      { "at": 0, "effect": "steam", "duration": 10, "params": { "density": 0.7 } },
+      { "at": 0, "effect": "level", "duration": 10, "params": { "to": 0.35 } },
+      { "at": 4, "effect": "crystal", "duration": 7, "params": { "color": "#2196f3" } },
+      { "at": 0, "effect": "sound", "params": { "id": "boil" } }
+    ],
+    "resultCard": { "what": "液位缓缓下降，杯壁析出蓝色晶簇。", "why": "水分蒸发后溶液过饱和，硫酸铜以五水合物形式结晶析出。", "funFact": "蓝色来自结晶水，加热失去结晶水会变成白色粉末。" }
+  },
+  {
+    "id": "cuoh2-heat", "name": "沉淀加热变黑", "specificity": 15,
+    "reactants": [{ "reagent": "cuoh2", "min": 0.1 }],
+    "conditions": { "temperature": [80, 300] },
+    "outcome": "success-compound", "reactionType": "分解",
+    "products": [{ "name": "氧化铜", "formula": "CuO", "state": "precipitate", "color": "#1a1a1a" }],
+    "residue": { "id": "cuo", "color": "#1a1a1a", "style": "granular", "amount": 0.7 },
+    "equation": "Cu(OH)₂ —Δ→ CuO + H₂O",
+    "timeline": [
+      { "at": 0, "effect": "precipitateColor", "duration": 4, "params": { "from": "#4fc3f7", "to": "#1a1a1a" } },
+      { "at": 0.5, "effect": "steam", "duration": 4, "params": { "density": 0.4 } },
+      { "at": 0, "effect": "sound", "params": { "id": "boil" } }
+    ],
+    "resultCard": { "what": "蓝色絮状沉淀逐渐变成黑色。", "why": "氢氧化铜受热分解，生成黑色氧化铜和水。", "funFact": "你完成了两步连续实验：先制沉淀，再热分解——这就是探索的乐趣！" }
+  },
+  {
+    "id": "na-water", "name": "钠入水爆炸", "specificity": 30,
+    "reactants": [{ "reagent": "na", "min": 0.2 }, { "reagent": "water", "min": 10 }],
+    "outcome": "fail-hazard", "hazardType": "explosion",
+    "equation": "2Na + 2H₂O → 2NaOH + H₂↑（剧烈放热，氢气爆鸣）",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 0.6, "params": { "rate": 500, "violent": true, "size": 1.4 } },
+      { "at": 0, "effect": "sound", "params": { "id": "hiss" } },
+      { "at": 0.6, "effect": "explosion", "duration": 2.2, "params": { "fireball": true, "shatter": true, "shake": 0.8 } },
+      { "at": 1.0, "effect": "smoke", "duration": 4, "params": { "color": "#555555", "density": 0.9 } },
+      { "at": 1.2, "effect": "scorch", "params": { "radius": 0.25 } }
+    ],
+    "resultCard": { "what": "钠粒在水面剧烈反应，嘶嘶作响后发生爆鸣，烧杯炸裂！", "why": "钠是极活泼金属，遇水瞬间置换出氢气并放出大量热，氢气被点燃发生爆鸣。", "safety": "现实中钠必须保存在煤油里，用镊子取用、滤纸吸干，严禁投入水中！" }
+  },
+  {
+    "id": "bleach-toilet", "name": "毒气警报", "specificity": 30,
+    "reactants": [{ "reagent": "bleach", "min": 5 }, { "reagent": "toilet-cleaner", "min": 5 }],
+    "outcome": "fail-hazard", "hazardType": "toxic",
+    "equation": "NaClO + 2HCl → NaCl + Cl₂↑ + H₂O",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 3, "params": { "rate": 120 } },
+      { "at": 0.3, "effect": "smoke", "duration": 7, "params": { "color": "#9fb83a", "density": 0.9, "toxic": true } },
+      { "at": 0.3, "effect": "warning", "duration": 6 },
+      { "at": 0.3, "effect": "sound", "params": { "id": "alarm" } },
+      { "at": 0.5, "effect": "liquidColor", "duration": 3, "params": { "to": "#c9d68f" } }
+    ],
+    "resultCard": { "what": "黄绿色气体从液面升起，警报响起！", "why": "84 消毒液（次氯酸钠）与洁厕灵（盐酸）混合发生归中反应，生成剧毒氯气。", "safety": "生活中严禁混用 84 消毒液与洁厕灵！每年都有因此中毒的事故，氯气会严重损伤呼吸道。" }
+  },
+  {
+    "id": "hno3-ethanol", "name": "剧烈喷溅", "specificity": 30,
+    "reactants": [{ "reagent": "hno3", "min": 3 }, { "reagent": "ethanol", "min": 5 }],
+    "outcome": "fail-hazard", "hazardType": "violent",
+    "equation": "C₂H₅OH + HNO₃（浓）→ 剧烈氧化，放出棕色 NO₂",
+    "timeline": [
+      { "at": 0, "effect": "bubbles", "duration": 2.5, "params": { "rate": 420, "violent": true, "size": 1.5 } },
+      { "at": 0.2, "effect": "smoke", "duration": 5, "params": { "color": "#8a4b2a", "density": 0.85 } },
+      { "at": 0.2, "effect": "overflow", "duration": 2, "params": { "color": "#c9a06a" } },
+      { "at": 0.2, "effect": "cameraShake", "duration": 1.2, "params": { "intensity": 0.4 } },
+      { "at": 0.2, "effect": "warning", "duration": 4 },
+      { "at": 0, "effect": "sound", "params": { "id": "hiss" } }
+    ],
+    "resultCard": { "what": "混合液剧烈沸腾喷溅，冒出棕色刺激性烟雾！", "why": "浓硝酸是强氧化剂，与乙醇等有机物接触会发生剧烈氧化反应，放热并放出有毒的二氧化氮。", "safety": "浓硝酸必须与有机物分开存放，混合可能引发燃烧甚至爆炸！" }
+  },
+  {
+    "id": "cu-hcl", "name": "铜与稀盐酸无反应", "specificity": 8,
+    "reactants": [{ "reagent": "cu", "min": 0.5 }, { "reagent": "hcl", "min": 5 }],
+    "outcome": "fail-noreaction",
+    "equation": "Cu + HCl → 不反应",
+    "timeline": [
+      { "at": 0, "effect": "sound", "params": { "id": "pour" } }
+    ],
+    "resultCard": { "what": "铜片静静躺在酸里，没有气泡，没有变化。", "why": "金属活动性顺序中铜排在氢之后（K Ca Na Mg Al Zn Fe Sn Pb (H) Cu…），无法置换酸中的氢。", "funFact": "想让铜溶解？换成浓硝酸或稀硝酸试试——但那是另一类反应了。" }
+  },
+  {
+    "id": "nacl-water", "name": "只是稀释", "specificity": 3,
+    "reactants": [{ "reagent": "nacl", "min": 5 }, { "reagent": "water", "min": 20 }],
+    "outcome": "fail-noreaction",
+    "equation": "无化学变化（物理稀释）",
+    "timeline": [
+      { "at": 0, "effect": "diffusion", "duration": 2, "params": { "color": "#d7e4ea" } }
+    ],
+    "resultCard": { "what": "两种无色液体平静地混合，没有任何现象。", "why": "氯化钠溶液与水混合只是浓度变化，没有新物质生成。溶解与稀释是物理变化。", "funFact": "判断化学反应的关键证据：变色、产气、沉淀、温度变化——这里一个都没有。" }
+  }
+]

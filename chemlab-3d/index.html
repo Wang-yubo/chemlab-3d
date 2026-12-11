@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ChemLab 3D · 3D 化学操作台</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>" />
+    <style>
+      html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #0b1118; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 14px;
+              align-items: center; justify-content: center; color: #9fc3d8;
+              font-family: system-ui, sans-serif; background: #0b1118; z-index: 99; }
+      #boot .flask { font-size: 42px; animation: bob 1.2s ease-in-out infinite; }
+      @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot"><div class="flask">⚗️</div><div>正在搭建实验室…</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

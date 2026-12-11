@@ -1,0 +1,296 @@
+import type {
+  ContainerState, EffectSpec, LabAction, Product, Reaction, ReactionEvent, ReactionResolver, ReactantSpec,
+} from './types';
+import { totalAmount } from './color';
+import {
+  ACTIVITY_SERIES_TEXT, DISPLACE_TARGETS, DOUBLE_HYDROLYSIS_RULES, GAS_RULES,
+  HYDROGEN_ACTIVITY, ION_LABEL, METALS, METAL_ION_SOLUTION_COLOR,
+  PRECIPITATE_RULES, ionsOf,
+} from './ionTable';
+
+/** 参与推演所需的最小试剂量（mL/g），低于此视为痕量不反应。 */
+const ION_MIN = 2;
+
+interface IonPool {
+  /** 离子 → 总量 */
+  amount: Record<string, number>;
+  /** 离子 → 提供它的试剂 id 列表 */
+  sources: Record<string, string[]>;
+}
+
+/** 把容器内容物拆成离子池。 */
+function buildIonPool(state: ContainerState): IonPool {
+  const amount: Record<string, number> = {};
+  const sources: Record<string, string[]> = {};
+  for (const c of state.contents) {
+    if (c.amount < ION_MIN) continue;
+    const ions = ionsOf(c.reagentId);
+    if (!ions) continue;
+    for (const [ion, n] of Object.entries(ions)) {
+      amount[ion] = (amount[ion] ?? 0) + c.amount * n;
+      if (!sources[ion]) sources[ion] = [];
+      if (!sources[ion].includes(c.reagentId)) sources[ion].push(c.reagentId);
+    }
+  }
+  return { amount, sources };
+}
+
+function hasIon(pool: IonPool, ion: string): boolean {
+  return (pool.amount[ion] ?? 0) >= ION_MIN;
+}
+
+/** 生成时间线：沉淀类。 */
+function precipitateTimeline(color: string, style: 'flocculent' | 'granular', duration = 8): EffectSpec[] {
+  return [
+    { at: 0, effect: 'turbidity', duration: 1.8, params: { to: 0.72 } },
+    {
+      at: 0.2,
+      effect: 'precipitate',
+      duration,
+      params: { color, style, amount: 0.7, settle: style === 'flocculent' ? 5.5 : 3.5 },
+    },
+    { at: 0, effect: 'sound', params: { id: 'fizz' } },
+    { at: 0.5, effect: 'cameraPush', duration: 3 },
+  ];
+}
+
+function reactantSpecs(ids: string[]): ReactantSpec[] {
+  return ids.map((id) => ({ reagent: id, min: ION_MIN }));
+}
+
+/**
+ * 规则引擎（PRD FR-20）：离子共存 / 溶解性 / 气体 / 双水解推演。
+ * priority 低于 PresetResolver —— 预设库命中时优先使用手工调校的现象；
+ * 预设未覆盖的任意组合交由本引擎生成动态反应。
+ */
+export class RuleResolver implements ReactionResolver {
+  readonly priority = 10;
+
+  resolve(state: ContainerState, action: LabAction): ReactionEvent | null {
+    // 仅在「有新物质进入或条件变化」时推演
+    if (action.type === 'clean' || action.type === 'reset' || action.type === 'stir') return null;
+    if (totalAmount(state) < ION_MIN * 2) return null;
+
+    const pool = buildIonPool(state);
+    const fired = new Set(state.fired);
+    const existingResidues = new Set(state.precipitates.map((p) => p.id));
+
+    // 1) 双水解优先（同一对离子可能同时满足沉淀/气体两条规则，双水解现象更完整）
+    for (const rule of DOUBLE_HYDROLYSIS_RULES) {
+      const id = `rule-dh-${rule.cation}-${rule.anion}`;
+      if (fired.has(id)) continue;
+      if (rule.presetIds.some((p) => fired.has(p))) continue;
+      if (existingResidues.has(rule.residueId)) continue;
+      if (!hasIon(pool, rule.cation) || !hasIon(pool, rule.anion)) continue;
+
+      const reagents = [...new Set([...(pool.sources[rule.cation] ?? []), ...(pool.sources[rule.anion] ?? [])])];
+      const reaction: Reaction = {
+        id,
+        name: rule.name,
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 双水解',
+        products: [
+          { name: rule.precipName, formula: rule.precipFormula, state: 'precipitate', color: rule.color },
+          { name: '二氧化碳', formula: 'CO₂', state: 'gas' },
+        ],
+        residue: { id: rule.residueId, color: rule.color, style: rule.style, amount: 0.7 },
+        equation: rule.equation,
+        timeline: [
+          { at: 0, effect: 'turbidity', duration: 1.6, params: { to: 0.75 } },
+          {
+            at: 0.2,
+            effect: 'precipitate',
+            duration: 8,
+            params: { color: rule.color, style: rule.style, amount: 0.7, settle: 5 },
+          },
+          { at: 0.3, effect: 'bubbles', duration: 4, params: { rate: 160, size: 1.1 } },
+          { at: 0, effect: 'sound', params: { id: 'fizz-loud' } },
+        ],
+        resultCard: {
+          what: `溶液中同时出现${rule.precipName}沉淀和气泡。`,
+          why: '两种离子各自水解，一个产生 OH⁻、一个产生 H⁺，互相中和使水解持续进行到底（双水解）。',
+          funFact: rule.funFact,
+        },
+        specificity: 5,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    // 2) 气体（含剧毒氯气）
+    for (const rule of GAS_RULES) {
+      const [a, b] = rule.ions;
+      const id = `rule-gas-${a}-${b}`;
+      if (fired.has(id)) continue;
+      if (rule.presetIds.some((p) => fired.has(p))) continue;
+      if (!hasIon(pool, a) || !hasIon(pool, b)) continue;
+
+      const reagents = [...new Set([...(pool.sources[a] ?? []), ...(pool.sources[b] ?? [])])];
+      const products: Product[] = [{ name: rule.name.replace('（危险）', ''), formula: rule.formula, state: 'gas' }];
+      const timeline: EffectSpec[] = [];
+      if (rule.bubbles) {
+        timeline.push({
+          at: 0,
+          effect: 'bubbles',
+          duration: 6,
+          params: { rate: rule.toxic ? 200 : 180, size: 1.15, violent: rule.toxic },
+        });
+      }
+      if (rule.toxic) {
+        timeline.push(
+          { at: 0.2, effect: 'smoke', duration: 6, params: { color: rule.color, density: rule.density, toxic: true } },
+          { at: 0.2, effect: 'warning', duration: 5 },
+          { at: 0.2, effect: 'sound', params: { id: 'alarm' } },
+        );
+      } else {
+        timeline.push(
+          { at: 0.3, effect: 'steam', duration: 4, params: { density: rule.density } },
+          { at: 0, effect: 'sound', params: { id: 'fizz' } },
+        );
+      }
+
+      const reaction: Reaction = {
+        id,
+        name: rule.name,
+        reactants: reactantSpecs(reagents),
+        outcome: rule.toxic ? 'fail-hazard' : 'success-compound',
+        hazardType: rule.toxic ? 'toxic' : undefined,
+        reactionType: '规则推演 · 气体',
+        products,
+        equation: rule.equation,
+        timeline,
+        resultCard: {
+          what: `溶液中产生${rule.name.replace('（危险）', '')}。`,
+          why: rule.why,
+          funFact: rule.funFact,
+          safety: rule.toxic
+            ? '氯气是剧毒气体，现实中严禁将含氯消毒剂与酸性清洁剂混用！'
+            : undefined,
+        },
+        specificity: 5,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    // 3) 金属置换（活动性顺序）：活泼金属 + 不活泼金属盐溶液
+    for (const metal of METALS) {
+      // 钠遇水优先剧烈反应，交给预设库处理，不参与盐溶液置换
+      if (metal.reagentId === 'na') continue;
+      const metalItem = state.contents.find((c) => c.reagentId === metal.reagentId);
+      if (!metalItem || metalItem.amount <= 0) continue;
+
+      for (const target of DISPLACE_TARGETS) {
+        if (metal.activity >= target.activity) continue; // 活动性不足，无法置换
+        if (!hasIon(pool, target.ion)) continue;
+        const id = `rule-displace-${metal.reagentId}-${target.symbol}`;
+        if (fired.has(id)) continue;
+
+        const sourceReagent = target.sourceReagents.find((r) => pool.sources[target.ion]?.includes(r))
+          ?? pool.sources[target.ion]?.[0];
+        const reagents = [metal.reagentId, ...(sourceReagent ? [sourceReagent] : [])];
+        const solutionTo = METAL_ION_SOLUTION_COLOR[metal.ion] ?? '#dfeaee';
+
+        const reaction: Reaction = {
+          id,
+          name: `${target.name}被置换析出`,
+          reactants: reactantSpecs(reagents),
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 置换',
+          products: [{ name: target.name, formula: target.symbol, state: 'solid', color: target.color }],
+          equation: `${metal.symbol} + ${ION_LABEL[target.ion] ?? target.ion} → ${ION_LABEL[metal.ion] ?? metal.ion} + ${target.symbol}`,
+          timeline: [
+            { at: 0, effect: 'deposit', duration: 6, params: { color: target.color, symbol: target.symbol, amount: 0.9 } },
+            { at: 0.3, effect: 'liquidColor', duration: 4.5, params: { to: solutionTo } },
+            { at: 0, effect: 'temperature', duration: 4, params: { delta: 5 } },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+            { at: 0.5, effect: 'cameraPush', duration: 3 },
+          ],
+          resultCard: {
+            what: `${metal.name}表面逐渐析出${target.name}（${target.symbol}），溶液颜色随之改变。`,
+            why: `金属活动性顺序为 ${ACTIVITY_SERIES_TEXT}。${metal.name}排在${target.name}之前，能把${target.name}从其盐溶液中置换出来，自身溶解为 ${ION_LABEL[metal.ion] ?? metal.ion}。`,
+            funFact: target.symbol === 'Ag'
+              ? '把铜丝伸进硝酸银溶液，会长出亮闪闪的「银树」——这是经典的置换反应演示。'
+              : '这是湿法炼铜的原理：用铁把铜从硫酸铜溶液里置换出来。',
+          },
+          specificity: 6,
+        };
+        return { kind: 'reaction', reaction };
+      }
+    }
+
+    // 3b) 金属与非氧化性酸反应产氢（活动性排在氢之前才反应）
+    for (const metal of METALS) {
+      if (metal.reagentId === 'na') continue;
+      if (metal.activity >= HYDROGEN_ACTIVITY) continue; // 铜等排在氢之后，不反应
+      const metalItem = state.contents.find((c) => c.reagentId === metal.reagentId);
+      if (!metalItem || metalItem.amount <= 0) continue;
+      if (!hasIon(pool, 'H+')) continue;
+
+      const id = `rule-metal-acid-${metal.reagentId}`;
+      if (fired.has(id)) continue;
+      // 预设库已有锌/镁 + 盐酸的精细现象，避免重复演示
+      const PRESET_COVER: Record<string, string> = { zn: 'zn-hcl', mg: 'mg-hcl' };
+      const coveredBy = PRESET_COVER[metal.reagentId];
+      if (coveredBy && fired.has(coveredBy)) continue;
+
+      const acidReagent = pool.sources['H+']?.[0];
+      const reagents = [metal.reagentId, ...(acidReagent ? [acidReagent] : [])];
+      const reaction: Reaction = {
+        id,
+        name: `${metal.name}与酸反应产氢`,
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 置换',
+        products: [
+          { name: '氢气', formula: 'H₂', state: 'gas' },
+          { name: `${metal.name}离子`, formula: ION_LABEL[metal.ion] ?? metal.ion, state: 'solution' },
+        ],
+        equation: `${metal.symbol} + 2H⁺ → ${ION_LABEL[metal.ion] ?? metal.ion} + H₂↑`,
+        timeline: [
+          { at: 0, effect: 'bubbles', duration: 8, params: { rate: 150, size: 1.05, nucleation: 'solid' } },
+          { at: 0, effect: 'temperature', duration: 6, params: { delta: 10 } },
+          { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          { at: 0.5, effect: 'cameraPush', duration: 3 },
+        ],
+        resultCard: {
+          what: `${metal.name}表面持续冒出气泡，溶液温度略有上升。`,
+          why: `金属活动性顺序中${metal.name}排在氢之前，能置换出酸里的氢，生成氢气。`,
+          funFact: '铜排在氢之后，所以铜片放进稀盐酸里不会有任何气泡——可以对比试试。',
+        },
+        specificity: 6,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    // 4) 沉淀（溶解性表）
+    for (const rule of PRECIPITATE_RULES) {
+      const id = `rule-precip-${rule.cation}-${rule.anion}`;
+      if (fired.has(id)) continue;
+      if (rule.presetIds.some((p) => fired.has(p))) continue;
+      if (existingResidues.has(rule.residueId)) continue;
+      if (!hasIon(pool, rule.cation) || !hasIon(pool, rule.anion)) continue;
+
+      const reagents = [...new Set([...(pool.sources[rule.cation] ?? []), ...(pool.sources[rule.anion] ?? [])])];
+      const reaction: Reaction = {
+        id,
+        name: `${rule.name}沉淀`,
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 复分解',
+        products: [{ name: rule.name, formula: rule.formula, state: 'precipitate', color: rule.color }],
+        residue: { id: rule.residueId, color: rule.color, style: rule.style, amount: 0.6 },
+        equation: rule.equation,
+        timeline: precipitateTimeline(rule.color, rule.style),
+        resultCard: {
+          what: `溶液中出现${rule.name}（${rule.formula}）${rule.style === 'flocculent' ? '絮状' : '颗粒状'}沉淀。`,
+          why: `根据溶解性表，${ION_LABEL[rule.cation] ?? rule.cation} 与 ${ION_LABEL[rule.anion] ?? rule.anion} 结合生成的 ${rule.formula} 难溶于水，因此从溶液中析出。`,
+          funFact: rule.funFact,
+        },
+        specificity: 5,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    return null;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "topSurfaceY": 0.0,
+  "rackLowerTopY": 0.054,
+  "rackUpperTopY": 0.264,
+  "rackLowerZ": [
+    -0.575,
+    -0.385
+  ],
+  "rackUpperZ": [
+    -0.755,
+    -0.565
+  ],
+  "postX": 1.375,
+  "tris": 6748
+}
