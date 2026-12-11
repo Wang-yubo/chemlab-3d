@@ -28,17 +28,17 @@ export function HUD() {
         <span className="ml-2 text-[10px] text-slate-500 hidden sm:inline">3D 化学操作台 · 教学娱乐仿真</span>
         <span className="flex-1" />
         <button className="text-xs text-slate-300 hover:text-white px-2 py-1 rounded hover:bg-white/10" onClick={toggleCodex}>
-          📖 图鉴 <span className="text-slate-500">{discovered.length}</span>
+          📖<span className="hidden sm:inline"> 图鉴 </span><span className="text-slate-500">{discovered.length}</span>
         </button>
         <button className="text-xs text-slate-300 hover:text-white px-2 py-1 rounded hover:bg-white/10" onClick={toggleChallenges}>
-          🎯 挑战 <span className="text-slate-500">{Object.values(challengeProgress).filter(Boolean).length}</span>
+          🎯<span className="hidden sm:inline"> 挑战 </span><span className="text-slate-500">{Object.values(challengeProgress).filter(Boolean).length}</span>
         </button>
         <span className="text-[10px] font-mono text-slate-600 mr-2">{fps} fps</span>
         <button className="text-xs text-slate-300 hover:text-white px-2 py-1 rounded hover:bg-white/10" onClick={() => setOnboarding(0)}>
-          ❓ 引导
+          ❓<span className="hidden sm:inline"> 引导</span>
         </button>
         <button className="text-xs text-slate-300 hover:text-white px-2 py-1 rounded hover:bg-white/10" onClick={toggleSettings}>
-          ⚙ 设置
+          ⚙<span className="hidden sm:inline"> 设置</span>
         </button>
       </div>
 

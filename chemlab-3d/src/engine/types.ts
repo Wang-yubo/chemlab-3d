@@ -41,7 +41,7 @@ export type Outcome =
 export type EffectName =
   | 'liquidColor' | 'turbidity' | 'bubbles' | 'precipitate' | 'precipitateColor'
   | 'smoke' | 'steam' | 'temperature' | 'flame' | 'explosion' | 'crack' | 'overflow'
-  | 'scorch' | 'crystal' | 'deposit' | 'cameraShake' | 'cameraPush' | 'sound' | 'warning'
+  | 'scorch' | 'crystal' | 'deposit' | 'dissolve' | 'cameraShake' | 'cameraPush' | 'sound' | 'warning'
   | 'level' | 'diffusion' | 'flash' | 'glow';
 
 export interface EffectSpec {
@@ -82,6 +82,10 @@ export interface Reaction {
   hazardType?: 'explosion' | 'toxic' | 'violent';
   products?: Product[];
   residue?: Residue;
+  /** 反应消耗掉的沉淀残留 id（用于沉淀溶解） */
+  consumeResidues?: string[];
+  /** 反应消耗掉的固体试剂（用于金属溶解） */
+  consumeContents?: { reagentId: string; amount: number }[];
   equation?: string;
   reactionType?: string;
   timeline: EffectSpec[];

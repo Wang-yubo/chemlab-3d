@@ -580,3 +580,63 @@ describe('第二批：中和规则与同源离子修正', () => {
     expect(ev.reaction.id).toBe('hcl-naoh');
   });
 });
+
+describe('第三批：氧化还原与络合溶解', () => {
+  it('FeCl3 + 铜片 → 三价铁溶解铜（氧化还原）', () => {
+    let s = pour(beaker(), 'fecl3', 20);
+    s = pour(s, 'cu', 3);
+    const ev = resolve(s, { type: 'pour', reagentId: 'cu', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected redox');
+    expect(ev.reaction.id).toBe('rule-redox-fe3-cu');
+    expect(ev.reaction.reactionType).toContain('氧化还原');
+    expect(ev.reaction.equation).toContain('2Fe³⁺');
+    const after = applyReaction(s, ev.reaction);
+    const cu = after.contents.find((c) => c.reagentId === 'cu');
+    expect(!cu || cu.amount < 3).toBe(true);
+  });
+
+  it('FeCl3 + 锌粒 → 三价铁溶解锌', () => {
+    let s = pour(beaker(), 'fecl3', 20);
+    s = pour(s, 'zn', 3);
+    const ev = resolve(s, { type: 'pour', reagentId: 'zn', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected redox');
+    expect(ev.reaction.id).toBe('rule-redox-fe3-zn');
+  });
+
+  it('AgCl 沉淀 + 氨水 → 络合溶解，沉淀消失', () => {
+    let s = pour(beaker(), 'agno3', 5);
+    s = pour(s, 'nacl', 5);
+    const ev = resolve(s, { type: 'pour', reagentId: 'nacl', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected AgCl');
+    s = applyReaction(s, ev.reaction);
+    expect(s.precipitates.some((p) => p.id === 'agcl')).toBe(true);
+
+    s = pour(s, 'ammonia', 10);
+    const ev2 = resolve(s, { type: 'pour', reagentId: 'ammonia', amount: 0 });
+    if (ev2?.kind !== 'reaction') throw new Error('expected complexation');
+    expect(ev2.reaction.id).toBe('rule-complex-agcl');
+    const after = applyReaction(s, ev2.reaction);
+    expect(after.precipitates.some((p) => p.id === 'agcl')).toBe(false);
+  });
+
+  it('Cu(OH)₂ 沉淀 + 氨水 → 深蓝溶液，沉淀消失', () => {
+    let s = pour(beaker(), 'cuso4', 20);
+    s = pour(s, 'naoh', 20);
+    const ev = resolve(s, { type: 'pour', reagentId: 'naoh', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected Cu(OH)2');
+    s = applyReaction(s, ev.reaction);
+
+    s = pour(s, 'ammonia', 10);
+    const ev2 = resolve(s, { type: 'pour', reagentId: 'ammonia', amount: 0 });
+    if (ev2?.kind !== 'reaction') throw new Error('expected complexation');
+    expect(ev2.reaction.id).toBe('rule-complex-cuoh2');
+    const after = applyReaction(s, ev2.reaction);
+    expect(after.precipitates.some((p) => p.id === 'cuoh2')).toBe(false);
+  });
+
+  it('没有沉淀时，单加氨水不会触发络合规则', () => {
+    const s = pour(beaker(), 'ammonia', 10);
+    const ev = resolve(s, { type: 'pour', reagentId: 'ammonia', amount: 0 });
+    expect(ev).toBeNull();
+  });
+});

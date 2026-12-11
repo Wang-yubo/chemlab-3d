@@ -66,6 +66,14 @@ function fromDifferentReagents(pool: IonPool, a: string, b: string): boolean {
   return !identical;
 }
 
+function residueAmount(state: ContainerState, id: string): number {
+  return state.precipitates.find((p) => p.id === id)?.amount ?? 0;
+}
+
+function solidAmount(state: ContainerState, id: string): number {
+  return state.contents.find((c) => c.reagentId === id)?.amount ?? 0;
+}
+
 function reactantSpecs(ids: string[]): ReactantSpec[] {
   return ids.map((id) => ({ reagent: id, min: ION_MIN }));
 }
@@ -128,6 +136,59 @@ export class RuleResolver implements ReactionResolver {
         specificity: 5,
       };
       return { kind: 'reaction', reaction };
+    }
+
+    // 3c) 络合溶解：AgCl / Cu(OH)₂ 遇氨水
+    if (solidAmount(state, 'ammonia') >= 3) {
+      if (residueAmount(state, 'agcl') > 0 && !fired.has('rule-complex-agcl')) {
+        const reaction: Reaction = {
+          id: 'rule-complex-agcl',
+          name: '氯化银溶解',
+          reactants: [{ reagent: 'ammonia', min: 3 }],
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 络合',
+          products: [{ name: '二氨合银离子', formula: '[Ag(NH₃)₂]⁺', state: 'solution' }],
+          consumeResidues: ['agcl'],
+          equation: 'AgCl + 2NH₃ → [Ag(NH₃)₂]⁺ + Cl⁻',
+          timeline: [
+            { at: 0, effect: 'dissolve', duration: 3 },
+            { at: 0, effect: 'liquidColor', duration: 3, params: { to: '#dce8ee' } },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          ],
+          resultCard: {
+            what: '白色氯化银沉淀逐渐溶解，溶液重新变澄清。',
+            why: '氨分子与 Ag⁺ 形成稳定的二氨合银配离子，使 AgCl 的溶解平衡向右移动，沉淀溶解。',
+            funFact: '这也是「银镜反应」前处理银盐的常用手段；再加稀硝酸，沉淀又会重新析出。',
+          },
+          specificity: 20,
+        };
+        return { kind: 'reaction', reaction };
+      }
+      if (residueAmount(state, 'cuoh2') > 0 && !fired.has('rule-complex-cuoh2')) {
+        const reaction: Reaction = {
+          id: 'rule-complex-cuoh2',
+          name: '氢氧化铜溶解（深蓝溶液）',
+          reactants: [{ reagent: 'ammonia', min: 3 }],
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 络合',
+          products: [{ name: '四氨合铜离子', formula: '[Cu(NH₃)₄]²⁺', state: 'solution', color: '#1a4fa0' }],
+          consumeResidues: ['cuoh2'],
+          equation: 'Cu(OH)₂ + 4NH₃ → [Cu(NH₃)₄]²⁺ + 2OH⁻',
+          timeline: [
+            { at: 0, effect: 'dissolve', duration: 3 },
+            { at: 0, effect: 'liquidColor', duration: 3.5, params: { to: '#1a4fa0' } },
+            { at: 0.3, effect: 'cameraPush', duration: 3 },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          ],
+          resultCard: {
+            what: '蓝色絮状沉淀溶解，溶液变成漂亮的深蓝色。',
+            why: '氨分子与 Cu²⁺ 形成四氨合铜配离子，把沉淀拉回溶液。',
+            funFact: '这个深蓝色是铜氨配离子的特征色，常用于检验 Cu²⁺。',
+          },
+          specificity: 20,
+        };
+        return { kind: 'reaction', reaction };
+      }
     }
 
     // 2) 气体（含剧毒氯气）
@@ -308,6 +369,67 @@ export class RuleResolver implements ReactionResolver {
         specificity: 6,
       };
       return { kind: 'reaction', reaction };
+    }
+
+    // 3d) 氧化还原：Fe³⁺ 溶解铜/锌
+    if (hasIon(pool, 'Fe^3+')) {
+      if (solidAmount(state, 'cu') >= 0.2 && !fired.has('rule-redox-fe3-cu')) {
+        const solution = [...new Set([...(pool.sources['Fe^3+'] ?? []), 'cu'])];
+        const reaction: Reaction = {
+          id: 'rule-redox-fe3-cu',
+          name: '三价铁溶解铜',
+          reactants: reactantSpecs(solution),
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 氧化还原',
+          products: [
+            { name: '铜离子', formula: 'Cu²⁺', state: 'solution', color: '#2f8fbf' },
+            { name: '亚铁离子', formula: 'Fe²⁺', state: 'solution' },
+          ],
+          consumeContents: [{ reagentId: 'cu', amount: 0.2 }],
+          equation: 'Cu + 2Fe³⁺ → Cu²⁺ + 2Fe²⁺',
+          timeline: [
+            { at: 0, effect: 'liquidColor', duration: 4, params: { to: '#2f8fbf' } },
+            { at: 0, effect: 'temperature', duration: 4, params: { delta: 6 } },
+            { at: 0.4, effect: 'bubbles', duration: 2.5, params: { rate: 30, size: 0.6, nucleation: 'solid' } },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          ],
+          resultCard: {
+            what: '铜片表面逐渐被腐蚀，溶液由黄色变为蓝绿色。',
+            why: 'Fe³⁺ 是氧化剂，把 Cu 氧化成 Cu²⁺，自身被还原为 Fe²⁺。这是蚀刻铜电路板的经典反应。',
+            funFact: '溶液颜色从 Fe³⁺ 的黄色，变成 Cu²⁺ 与 Fe²⁺ 混合的蓝绿色。',
+          },
+          specificity: 18,
+        };
+        return { kind: 'reaction', reaction };
+      }
+      if (solidAmount(state, 'zn') >= 0.2 && !fired.has('rule-redox-fe3-zn')) {
+        const solution = [...new Set([...(pool.sources['Fe^3+'] ?? []), 'zn'])];
+        const reaction: Reaction = {
+          id: 'rule-redox-fe3-zn',
+          name: '三价铁溶解锌',
+          reactants: reactantSpecs(solution),
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 氧化还原',
+          products: [
+            { name: '锌离子', formula: 'Zn²⁺', state: 'solution' },
+            { name: '亚铁离子', formula: 'Fe²⁺', state: 'solution' },
+          ],
+          consumeContents: [{ reagentId: 'zn', amount: 0.2 }],
+          equation: 'Zn + 2Fe³⁺ → Zn²⁺ + 2Fe²⁺',
+          timeline: [
+            { at: 0, effect: 'liquidColor', duration: 4, params: { to: '#cfe0d4' } },
+            { at: 0, effect: 'temperature', duration: 4, params: { delta: 10 } },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          ],
+          resultCard: {
+            what: '锌粒逐渐溶解，溶液由黄色变为浅绿色。',
+            why: '锌比铁活泼，先把 Fe³⁺ 还原为 Fe²⁺，自身氧化为 Zn²⁺；浅绿色来自 Fe²⁺。',
+            funFact: '若锌过量，还能继续把 Fe²⁺ 置换成铁单质。',
+          },
+          specificity: 18,
+        };
+        return { kind: 'reaction', reaction };
+      }
     }
 
     // 4) 沉淀（溶解性表）

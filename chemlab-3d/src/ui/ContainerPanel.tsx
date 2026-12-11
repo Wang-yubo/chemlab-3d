@@ -32,7 +32,7 @@ export function ContainerPanel() {
   const unitOf = (id: string) => (REAGENT_MAP[id]?.state === 'solid' ? 'g' : 'mL');
 
   return (
-    <div className="absolute right-3 top-16 z-20 w-64 glass rounded-xl overflow-hidden">
+    <div className="absolute right-2 sm:right-3 top-16 z-20 w-[46vw] max-w-64 sm:w-64 glass rounded-xl overflow-hidden">
       <div className="flex border-b border-white/10">
         {CONTAINER_IDS.map((id) => (
           <button

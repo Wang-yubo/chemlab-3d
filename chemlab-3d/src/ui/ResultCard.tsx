@@ -23,7 +23,7 @@ export function ResultCard() {
   const title = compound ? '🎉 新化合物诞生！' : success ? '✨ 观察到现象' : hazard ? '💥 实验失败 · 危险！' : r.outcome === 'fail-noreaction' ? '🤔 没有发生反应' : '实验失败';
 
   return (
-    <div className={`absolute right-3 top-1/2 -translate-y-1/2 z-30 w-80 max-h-[80vh] overflow-y-auto glass rounded-xl border ${accent} shadow-2xl animate-slide-in`}>
+    <div className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 w-[86vw] max-w-80 max-h-[80vh] overflow-y-auto glass rounded-xl border ${accent} shadow-2xl animate-slide-in`}>
       <div className={`px-4 py-3 border-b border-white/10 ${success ? 'bg-emerald-500/10' : hazard ? 'bg-red-500/10' : 'bg-amber-500/10'}`}>
         <div className="text-sm font-bold text-slate-100">{title}</div>
         <div className="text-xs text-slate-300 mt-0.5">{r.name}</div>

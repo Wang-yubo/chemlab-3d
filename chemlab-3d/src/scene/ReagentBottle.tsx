@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import type { Reagent } from '../engine/types';
 import { useLab } from '../store/lab';
 import { dragState } from '../interaction/dragState';
-import { BottleLabel } from './ShelfBottles';
 
 /** 第 i 个试剂瓶在架上的位置。 */
 export function bottlePosition(i: number): [number, number, number] {
@@ -42,8 +41,7 @@ export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {
       onPointerOver={(e) => { e.stopPropagation(); hoverReagent(reg.id); document.body.style.cursor = 'grab'; }}
       onPointerOut={() => { hoverReagent(null); document.body.style.cursor = ''; }}
     >
-      {/* 玻璃/瓶盖/危险环由 ShelfBottles 静态合并渲染，这里只放标签 */}
-      <BottleLabel reg={reg} />
+      {/* 玻璃/瓶盖/标签/液体均由 ShelfBottles 合并渲染，这里只保留交互命中体 */}
       {/* 透明命中体：保证指针可拾取 */}
       <mesh position={[0, 0.06, 0]}>
         <cylinderGeometry args={[0.037, 0.037, 0.12, 12]} />

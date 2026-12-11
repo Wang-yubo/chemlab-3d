@@ -29,10 +29,10 @@ const CATEGORY_COLOR: Record<string, string> = {
 };
 
 /** 试剂瓶标签：中文名 / 化学式 / 浓度 / GHS 危险标记。 */
-export function labelTexture(reg: Reagent): THREE.Texture {
-  const key = `label-${reg.id}`;
-  if (cache.has(key)) return cache.get(key)!;
-  const [c, g] = canvas(256);
+/** 在 256 坐标系内绘制一张标签（坐标原点在下标处）。 */
+function drawLabelTile(g: CanvasRenderingContext2D, reg: Reagent, ox: number, oy: number): void {
+  g.save();
+  g.translate(ox, oy);
   // 纸底
   g.fillStyle = '#f4f1e8';
   g.fillRect(0, 0, 256, 256);
@@ -86,6 +86,14 @@ export function labelTexture(reg: Reagent): THREE.Texture {
     g.font = '18px system-ui, sans-serif';
     g.fillText('常规试剂', 128, 200);
   }
+  g.restore();
+}
+
+export function labelTexture(reg: Reagent): THREE.Texture {
+  const key = `label-${reg.id}`;
+  if (cache.has(key)) return cache.get(key)!;
+  const [c, g] = canvas(256);
+  drawLabelTile(g, reg, 0, 0);
   const tex = finish(key, c);
   // Blender glTF 导出的 UV 为 V 翻转（top-left 原点），
   // 而 CanvasTexture 默认 flipY=true，会让标签上下颠倒，这里显式关闭。
@@ -256,4 +264,60 @@ export function crackTexture(): THREE.Texture {
     g.stroke();
   }
   return finish(key, c);
+}
+
+
+/* ================= 标签图集（27 张标签合 1 个 draw call） ================= */
+
+export const LABEL_ATLAS_COLS = 6;
+export const LABEL_ATLAS_TILE = 192;
+
+let atlasCache: THREE.Texture | null = null;
+
+/** 返回 UV 矩形（已含 0.5px 内缩，避免 mipmap 采样串色）。 */
+export function labelTileRect(
+  index: number,
+  total = 27,
+): { u0: number; v0: number; u1: number; v1: number } {
+  const col = index % LABEL_ATLAS_COLS;
+  const row = Math.floor(index / LABEL_ATLAS_COLS);
+  const rows = Math.max(1, Math.ceil(total / LABEL_ATLAS_COLS));
+  const w = LABEL_ATLAS_COLS * LABEL_ATLAS_TILE;
+  const h = rows * LABEL_ATLAS_TILE;
+  const pad = 0.75;
+  const u0 = (col * LABEL_ATLAS_TILE + pad) / w;
+  const v0 = (row * LABEL_ATLAS_TILE + pad) / h;
+  const u1 = ((col + 1) * LABEL_ATLAS_TILE - pad) / w;
+  const v1 = ((row + 1) * LABEL_ATLAS_TILE - pad) / h;
+  return { u0, v0, u1, v1 };
+}
+
+/** 生成试剂标签图集（按 REAGENTS 顺序排列，index 与 labelTileRect 对应）。 */
+export function labelAtlas(reagents: Reagent[]): THREE.Texture {
+  if (atlasCache) return atlasCache;
+  const cols = LABEL_ATLAS_COLS;
+  const tile = LABEL_ATLAS_TILE;
+  const rows = Math.ceil(reagents.length / cols);
+  const c = document.createElement('canvas');
+  c.width = cols * tile;
+  c.height = rows * tile;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#e9e5da';
+  g.fillRect(0, 0, c.width, c.height);
+  const scale = tile / 256;
+  reagents.forEach((reg, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    g.save();
+    g.translate(col * tile, row * tile);
+    g.scale(scale, scale);
+    drawLabelTile(g, reg, 0, 0);
+    g.restore();
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.flipY = false;
+  atlasCache = tex;
+  return tex;
 }

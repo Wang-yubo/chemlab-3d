@@ -55,7 +55,23 @@ export function applyAction(state: ContainerState, action: LabAction): Container
 
 /** 反应触发后写入产物残留，并记录已触发（防止重复触发）。 */
 export function applyReaction(state: ContainerState, reaction: Reaction): ContainerState {
-  const precipitates = [...state.precipitates];
+  let precipitates = [...state.precipitates];
+  let contents = [...state.contents];
+
+  // 沉淀溶解：移除指定残留
+  if (reaction.consumeResidues?.length) {
+    const gone = new Set(reaction.consumeResidues);
+    precipitates = precipitates.filter((p) => !gone.has(p.id));
+  }
+  // 金属溶解：按量扣减固体试剂
+  if (reaction.consumeContents?.length) {
+    for (const c of reaction.consumeContents) {
+      contents = contents
+        .map((x) => (x.reagentId === c.reagentId ? { ...x, amount: x.amount - c.amount } : x))
+        .filter((x) => x.amount > 0.001);
+    }
+  }
+
   if (reaction.residue) {
     const idx = precipitates.findIndex((p) => p.id === reaction.residue!.id);
     if (idx >= 0) {
@@ -69,6 +85,7 @@ export function applyReaction(state: ContainerState, reaction: Reaction): Contai
   const residueHazard = reaction.outcome === 'fail-hazard';
   return {
     ...state,
+    contents,
     precipitates,
     fired: [...state.fired, reaction.id],
     damaged,

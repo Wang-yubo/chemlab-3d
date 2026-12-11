@@ -41,7 +41,7 @@ export function BottomBar() {
           ⚗️ 反应进行中：{activeTimeline.reaction.name}…
         </div>
       )}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 glass rounded-full px-2 py-1.5 flex items-center gap-1 text-xs">
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 glass rounded-full px-2 py-1.5 flex items-center gap-1 text-xs max-w-[96vw] overflow-x-auto whitespace-nowrap">
         <BarBtn onClick={() => cleanContainer(selected)} title="清洗选中容器">🚿 清洗</BarBtn>
         <BarBtn onClick={resetLab} title="重置台面与全部试剂">↺ 重置</BarBtn>
         <span className="w-px h-5 bg-white/10 mx-1" />

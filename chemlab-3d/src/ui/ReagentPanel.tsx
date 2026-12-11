@@ -45,7 +45,7 @@ export function ReagentPanel() {
   }
 
   return (
-    <div className="absolute left-3 top-16 bottom-24 z-20 w-60 glass rounded-xl flex flex-col overflow-hidden">
+    <div className="absolute left-2 sm:left-3 top-16 bottom-24 z-20 w-[42vw] max-w-60 sm:w-60 glass rounded-xl flex flex-col overflow-hidden">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <span className="text-sm font-semibold text-cyan-100 flex-1">试剂架</span>
         <button className="text-xs text-slate-400 hover:text-white" onClick={() => setCollapsed(true)}>收起 ✕</button>

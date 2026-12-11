@@ -55,6 +55,14 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
       return;
     }
     if (ev.containerId !== containerId) return;
+    // 沉淀溶解：立即清空悬浮颗粒，沉积层随 store 中的残留移除而消失
+    if (ev.effect === 'dissolve') {
+      pool.forEach((f) => { f.active = false; });
+      free.current.reset(cap);
+      anim.current.until = 0;
+      anim.current.growth = 0;
+      return;
+    }
     if (ev.effect === 'precipitate') {
       const p = ev.params;
       const a = anim.current;
