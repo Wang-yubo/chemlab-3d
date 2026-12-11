@@ -50,20 +50,7 @@ export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {/* 液体内容物（瓶身内腔 0.008~0.058） */}
-      {frac > 0.01 && reg.state === 'liquid' && (
-        <mesh position={[0, 0.008 + 0.046 * frac / 2, 0]}>
-          <cylinderGeometry args={[0.0294, 0.0294, 0.046 * frac, 20]} />
-          <meshPhysicalMaterial
-            color={reg.color}
-            roughness={0.12}
-            transmission={0.25}
-            thickness={0.02}
-            transparent
-            opacity={0.92}
-          />
-        </mesh>
-      )}
+      {/* 普通液体已由 ShelfBottles 合并渲染；钠瓶的煤油单独保留 */}
       {/* 固体试剂堆 */}
       {frac > 0.01 && reg.state === 'solid' && reg.id !== 'na' && (
         <mesh position={[0, 0.014, 0]}>

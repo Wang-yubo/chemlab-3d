@@ -1,4 +1,5 @@
 import { useLab } from '../store/lab';
+import { useEscapeClose } from './useEscapeClose';
 import { buildReportMarkdown, downloadText, openPrintableReport, reportFilename } from '../report/exportReport';
 
 const KIND_ICON: Record<string, string> = {
@@ -13,6 +14,8 @@ export function JournalDrawer() {
   const challenges = useLab((s) => s.challenges);
   const toggle = useLab((s) => s.toggleJournal);
   const clear = useLab((s) => s.clearJournal);
+  useEscapeClose(show, toggle);
+
   if (!show) return null;
 
   const input = { journal, discovered, challenges };

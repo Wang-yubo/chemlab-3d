@@ -284,3 +284,52 @@ describe('P0：设置持久化', () => {
     st.setAutoPush(true);
   });
 });
+
+describe('第二批：按容器解锁并行操作', () => {
+  it('烧杯反应时，试管仍可加入非反应试剂', () => {
+    useLab.getState().resetLab();
+    const st = useLab.getState();
+    st.pourExact('cuso4', 'beaker', 20);
+    st.pourExact('naoh', 'beaker', 20);
+    expect(useLab.getState().activeTimeline?.containerId).toBe('beaker');
+    useLab.getState().pourExact('water', 'testtube', 10);
+    const s = useLab.getState();
+    expect(s.testtube.contents.some((c) => c.reagentId === 'water')).toBe(true);
+    expect(s.activeTimeline?.containerId).toBe('beaker');
+  });
+
+  it('烧杯反应时，禁止在试管触发第二个反应（不消耗试剂）', () => {
+    useLab.getState().resetLab();
+    const st = useLab.getState();
+    st.pourExact('cuso4', 'beaker', 20);
+    st.pourExact('naoh', 'beaker', 20);
+    useLab.getState().pourExact('cuso4', 'testtube', 5);
+    const before = useLab.getState().bottleLevels.naoh;
+    useLab.getState().pourExact('naoh', 'testtube', 5);
+    const s = useLab.getState();
+    expect(s.testtube.contents.some((c) => c.reagentId === 'naoh')).toBe(false);
+    expect(s.bottleLevels.naoh).toBe(before);
+    expect(s.activeTimeline?.containerId).toBe('beaker');
+  });
+
+  it('烧杯反应时，同容器仍被锁定', () => {
+    useLab.getState().resetLab();
+    const st = useLab.getState();
+    st.pourExact('cuso4', 'beaker', 20);
+    st.pourExact('naoh', 'beaker', 20);
+    const before = useLab.getState().beaker.contents.length;
+    useLab.getState().pourExact('water', 'beaker', 10);
+    expect(useLab.getState().beaker.contents.length).toBe(before);
+  });
+
+  it('反应结束后试管可正常触发反应', () => {
+    useLab.getState().resetLab();
+    const st = useLab.getState();
+    st.pourExact('cuso4', 'beaker', 20);
+    st.pourExact('naoh', 'beaker', 20);
+    useLab.getState().finishTimeline();
+    useLab.getState().pourExact('cuso4', 'testtube', 5);
+    useLab.getState().pourExact('naoh', 'testtube', 5);
+    expect(useLab.getState().activeTimeline?.containerId).toBe('testtube');
+  });
+});

@@ -1,5 +1,6 @@
 import { useLab } from '../store/lab';
 import { CHALLENGES } from '../data/challenges';
+import { useEscapeClose } from './useEscapeClose';
 
 const LEVEL_TEXT = ['', '★', '★★', '★★★'];
 
@@ -9,11 +10,19 @@ export function ChallengePanel() {
   const toggle = useLab((s) => s.toggleChallenges);
   const progress = useLab((s) => s.challenges);
 
+  useEscapeClose(show, toggle);
+
   if (!show) return null;
   const done = CHALLENGES.filter((c) => progress[c.id]).length;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm" onClick={toggle}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="实验挑战"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm"
+      onClick={toggle}
+    >
       <div
         className="w-[600px] max-w-[92vw] max-h-[82vh] glass rounded-2xl border border-amber-400/30 overflow-hidden flex flex-col animate-fade-in"
         onClick={(e) => e.stopPropagation()}

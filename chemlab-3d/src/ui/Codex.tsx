@@ -4,6 +4,7 @@ import { useLab } from '../store/lab';
 import { REACTIONS } from '../engine/resolver';
 import type { Product } from '../engine/types';
 import { ProductModel } from './ProductModel';
+import { useEscapeClose } from './useEscapeClose';
 
 interface CodexEntry extends Product {
   reactionName: string;
@@ -27,11 +28,22 @@ export function Codex() {
     return Array.from(map.values());
   }, []);
 
+  useEscapeClose(show, () => {
+    if (preview) setPreview(null);
+    else toggle();
+  });
+
   if (!show) return null;
   const found = entries.filter((e) => discovered.includes(e.name)).length;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm" onClick={toggle}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="化合物图鉴"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-sm"
+      onClick={toggle}
+    >
       <div
         className="w-[680px] max-w-[92vw] max-h-[82vh] glass rounded-2xl border border-cyan-400/30 overflow-hidden flex flex-col animate-fade-in"
         onClick={(e) => e.stopPropagation()}

@@ -79,6 +79,52 @@ export function ShelfBottles() {
     return out;
   }, [capScene]);
 
+  /**
+   * 液体：27 个瓶子按液位与颜色合并为 1 个网格（顶点色）。
+   * 只有投料时液位才变化，重建成本可忽略；钠瓶有煤油特殊处理，保持单独渲染。
+   */
+  const levels = useLab((s) => s.bottleLevels);
+  const liquidGeo = useMemo(() => {
+    const geos: THREE.BufferGeometry[] = [];
+    REAGENTS.forEach((reg, i) => {
+      if (reg.state !== 'liquid' || reg.id === 'na') return;
+      const frac = Math.max(0, Math.min(1, (levels[reg.id] ?? 0) / reg.bottleCapacity));
+      const q = Math.round(frac * 50) / 50; // 2% 精度，避免每次提交都重建
+      if (q <= 0.02) return;
+      const h = 0.046 * q;
+      const [x, y, z] = bottlePosition(i);
+      const g = new THREE.CylinderGeometry(0.0294, 0.0294, h, 16);
+      g.translate(x, y + 0.008 + h / 2, z);
+      const color = new THREE.Color(reg.color);
+      const count = g.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      for (let k = 0; k < count; k++) {
+        colors[k * 3] = color.r;
+        colors[k * 3 + 1] = color.g;
+        colors[k * 3 + 2] = color.b;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geos.push(g);
+    });
+    if (geos.length === 0) return null;
+    const merged = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    return merged;
+  }, [levels]);
+
+  const liquidMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.12,
+        transmission: 0.25,
+        thickness: 0.02,
+        transparent: true,
+        opacity: 0.92,
+      }),
+    [],
+  );
+
   const ringGeo = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
     REAGENTS.forEach((reg, i) => {
@@ -105,10 +151,12 @@ export function ShelfBottles() {
     () => () => {
       glassGeo?.dispose();
       capGeos.forEach((c) => c.geometry.dispose());
+      liquidGeo?.dispose();
+      liquidMat.dispose();
       ringGeo?.dispose();
       ringMat.dispose();
     },
-    [glassGeo, capGeos, ringGeo, ringMat],
+    [glassGeo, capGeos, liquidGeo, liquidMat, ringGeo, ringMat],
   );
 
   return (
@@ -117,6 +165,7 @@ export function ShelfBottles() {
       {capGeos.map((c) => (
         <mesh key={c.category} geometry={c.geometry} material={capMaterialFor(c.category)} />
       ))}
+      {liquidGeo && <mesh geometry={liquidGeo} material={liquidMat} renderOrder={19} />}
       {ringGeo && <mesh geometry={ringGeo} material={ringMat} />}
     </group>
   );

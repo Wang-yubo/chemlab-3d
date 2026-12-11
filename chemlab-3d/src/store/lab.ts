@@ -264,7 +264,7 @@ export const useLab = create<LabState>((set, get) => ({
   startDrag: (reagentId) => {
     unlockAudio();
     const s = get();
-    if (s.activeTimeline) { s.toastMsg('反应进行中，请稍候', 'warn'); return; }
+    // 拖起试剂本身不锁定；真正投料时按目标容器判定
     if ((s.bottleLevels[reagentId] ?? 0) <= 0) { s.toastMsg('试剂已用尽，请先补满', 'warn'); return; }
     set({ dragging: { reagentId }, result: null });
   },
@@ -272,6 +272,7 @@ export const useLab = create<LabState>((set, get) => ({
 
   startPour: (reagentId, containerId) => {
     const s = get();
+    if (reactingHere(s, containerId)) { s.toastMsg('该容器反应进行中，请稍候', 'warn'); return; }
     const c = s[containerId];
     if (c.damaged) { s.toastMsg('容器已损毁，请重置台面', 'danger'); set({ dragging: null }); return; }
     if (c.residueHazard) { s.toastMsg('容器内有危险残留，请先清洗！', 'danger'); set({ dragging: null }); return; }
@@ -306,9 +307,19 @@ export const useLab = create<LabState>((set, get) => ({
     const left = s.bottleLevels[p.reagentId] ?? 0;
     const real = Math.min(amount, left);
     if (real <= 0) { s.stopPour(); s.toastMsg('试剂已用尽', 'warn'); return; }
+    if (reactingHere(s, p.containerId)) {
+      s.stopPour();
+      s.toastMsg('该容器反应进行中，请稍候', 'warn');
+      return;
+    }
     const c = s[p.containerId];
     const next = applyAction(c, { type: 'pour', reagentId: p.reagentId, amount: real });
     const ev = resolve(next, { type: 'pour', reagentId: p.reagentId, amount: real });
+    if (ev?.kind === 'reaction' && busyElsewhere(s, p.containerId)) {
+      s.stopPour();
+      s.toastMsg('另一容器正在反应，请等待结束后再投料', 'warn');
+      return;
+    }
     set({
       [p.containerId]: next,
       bottleLevels: { ...s.bottleLevels, [p.reagentId]: left - real },
@@ -334,17 +345,21 @@ export const useLab = create<LabState>((set, get) => ({
 
   pourExact: (reagentId, containerId, amount) => {
     const s = get();
-    if (s.activeTimeline) { s.toastMsg('反应进行中，请稍候', 'warn'); return; }
+    if (reactingHere(s, containerId)) { s.toastMsg('该容器反应进行中，请稍候', 'warn'); return; }
     const c = s[containerId];
     if (c.damaged) { s.toastMsg('容器已损毁，请重置台面', 'danger'); return; }
     if (c.residueHazard) { s.toastMsg('容器内有危险残留，请先清洗！', 'danger'); return; }
     const left = s.bottleLevels[reagentId] ?? 0;
     const real = Math.min(amount, left);
     if (real <= 0) { s.toastMsg('试剂已用尽', 'warn'); return; }
-    unlockAudio();
-    pushUndo(set, get, containerId);
     const next = applyAction(c, { type: 'pour', reagentId, amount: real });
     const ev = resolve(next, { type: 'pour', reagentId, amount: real });
+    if (ev?.kind === 'reaction' && busyElsewhere(s, containerId)) {
+      s.toastMsg('另一容器正在反应，请等待结束后再投料', 'warn');
+      return;
+    }
+    unlockAudio();
+    pushUndo(set, get, containerId);
     const reg = REAGENT_MAP[reagentId];
     const unit = reg?.state === 'solid' ? 'g' : 'mL';
     set({
@@ -365,8 +380,11 @@ export const useLab = create<LabState>((set, get) => ({
 
   undoLast: () => {
     const s = get();
-    if (s.activeTimeline) { s.toastMsg('反应进行中，无法撤销', 'warn'); return; }
     const entry = s.undoStack[s.undoStack.length - 1];
+    if (s.activeTimeline && entry && s.activeTimeline.containerId === entry.containerId) {
+      s.toastMsg('该容器反应进行中，无法撤销', 'warn');
+      return;
+    }
     if (!entry) { s.toastMsg('没有可撤销的投料', 'info'); return; }
     const cur = s[entry.containerId];
     if (cur.fired.length !== entry.firedCount) {
@@ -394,10 +412,15 @@ export const useLab = create<LabState>((set, get) => ({
   setHeat: (on, temperature) => {
     const s = get();
     const id = s.selected;
+    if (reactingHere(s, id)) { s.toastMsg('该容器反应进行中，请稍候', 'warn'); return; }
     const next = applyAction(s[id], { type: 'heat', on, temperature });
+    const ev = resolve(next, { type: 'heat', on, temperature });
+    if (ev?.kind === 'reaction' && busyElsewhere(s, id)) {
+      s.toastMsg('另一容器正在反应，请稍候', 'warn');
+      return;
+    }
     set({ [id]: next } as Partial<LabState>);
     pushJournal(set, get, { kind: 'condition', text: on ? `开始加热至 ${temperature}℃` : '停止加热' });
-    const ev = resolve(next, { type: 'heat', on, temperature });
     if (ev?.kind === 'reaction') get().startTimeline(ev.reaction, id);
     else if (ev?.kind === 'fallback') get().handleFallback(ev.fallback, id);
   },
@@ -405,10 +428,15 @@ export const useLab = create<LabState>((set, get) => ({
   setStir: (on) => {
     const s = get();
     const id = s.selected;
+    if (reactingHere(s, id)) { s.toastMsg('该容器反应进行中，请稍候', 'warn'); return; }
     const next = applyAction(s[id], { type: 'stir', on });
+    const ev = resolve(next, { type: 'stir', on });
+    if (ev?.kind === 'reaction' && busyElsewhere(s, id)) {
+      s.toastMsg('另一容器正在反应，请稍候', 'warn');
+      return;
+    }
     set({ [id]: next } as Partial<LabState>);
     pushJournal(set, get, { kind: 'condition', text: on ? '开始搅拌' : '停止搅拌' });
-    const ev = resolve(next, { type: 'stir', on });
     if (ev?.kind === 'reaction') get().startTimeline(ev.reaction, id);
   },
 
@@ -425,10 +453,16 @@ export const useLab = create<LabState>((set, get) => ({
   doIgnite: () => {
     const s = get();
     const id = s.selected;
+    if (reactingHere(s, id)) { s.toastMsg('该容器反应进行中，请稍候', 'warn'); return; }
     const next = applyAction(s[id], { type: 'ignite' });
+    const ev = resolve(next, { type: 'ignite' });
+    if (ev?.kind === 'reaction' && busyElsewhere(s, id)) {
+      set({ confirmIgnite: false });
+      s.toastMsg('另一容器正在反应，请稍候', 'warn');
+      return;
+    }
     set({ [id]: next, confirmIgnite: false } as Partial<LabState>);
     pushJournal(set, get, { kind: 'condition', text: '点燃' });
-    const ev = resolve(next, { type: 'ignite' });
     if (ev?.kind === 'reaction') get().startTimeline(ev.reaction, id);
     else get().toastMsg('点燃了，但没有发生明显反应', 'info');
   },
@@ -443,8 +477,9 @@ export const useLab = create<LabState>((set, get) => ({
       const next = applyAction(c, { type: 'tick', dt });
       set({ [id]: next } as Partial<LabState>);
       const ev = resolve(next, { type: 'tick', dt });
-      if (ev?.kind === 'reaction') get().startTimeline(ev.reaction, id);
-      else if (ev?.kind === 'fallback') get().handleFallback(ev.fallback, id);
+      if (ev?.kind === 'reaction') {
+        if (!busyElsewhere(s, id)) get().startTimeline(ev.reaction, id);
+      } else if (ev?.kind === 'fallback') get().handleFallback(ev.fallback, id);
     }
   },
 
@@ -459,7 +494,10 @@ export const useLab = create<LabState>((set, get) => ({
 
   cleanContainer: (id) => {
     const s = get();
-    if (s.activeTimeline) { effectBus.stopAll(); set({ activeTimeline: null, warning: false, flash: 0 }); }
+    if (s.activeTimeline && s.activeTimeline.containerId === id) {
+      effectBus.stopAll();
+      set({ activeTimeline: null, warning: false, flash: 0 });
+    }
     get().stopPour();
     const next = applyAction(s[id], { type: 'clean' });
     set({
@@ -494,6 +532,10 @@ export const useLab = create<LabState>((set, get) => ({
 
   startTimeline: (reaction, containerId) => {
     const s = get();
+    if (s.activeTimeline && s.activeTimeline.containerId !== containerId) {
+      s.toastMsg('另一容器正在反应，请稍候', 'warn');
+      return;
+    }
     effectBus.stopAll();
     stopPourLoop();
     const next = applyReaction(s[containerId], reaction);
@@ -628,6 +670,16 @@ function pushJournal(
   const journal = [...get().journal, { ...entry, id: journalId++, time: now() }].slice(-50);
   localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
   set({ journal });
+}
+
+/** 该容器自身正在播放反应时间线。 */
+function reactingHere(s: LabState, containerId: ContainerId): boolean {
+  return !!s.activeTimeline && s.activeTimeline.containerId === containerId;
+}
+
+/** 目标容器之外有反应在进行时，避免覆盖当前时间线。 */
+function busyElsewhere(s: LabState, containerId: ContainerId): boolean {
+  return !!s.activeTimeline && s.activeTimeline.containerId !== containerId;
 }
 
 /** 投料前压入撤销快照（上限 12 条）。 */

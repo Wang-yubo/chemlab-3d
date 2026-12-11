@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { effectBus } from './bus';
+import { IndexPool } from './pool';
 import { useLab, CONTAINER_DIMS, CONTAINER_POS, type ContainerId } from '../store/lab';
 import { fillRatio } from '../engine/color';
 import { softParticleTexture } from '../scene/textures';
@@ -55,12 +56,15 @@ export function Smoke({ containerId }: { containerId: ContainerId }) {
   const positions = useMemo(() => new Float32Array(MAX * 3), []);
   const sizes = useMemo(() => new Float32Array(MAX), []);
   const alphas = useMemo(() => new Float32Array(MAX), []);
+  const free = useRef(new IndexPool(cap));
+  useMemo(() => free.current.reset(cap), [cap]);
   const spawn = useRef({ until: 0, rate: 0, toxic: false, steam: false, acc: 0, color: new THREE.Color('#888888') });
 
   useEffect(() => effectBus.on((ev) => {
     if (ev.effect === 'stop-all') {
       spawn.current.until = 0;
       pool.forEach((p) => { p.active = false; });
+      free.current.reset(cap);
       return;
     }
     if (ev.containerId !== containerId) return;
@@ -75,7 +79,7 @@ export function Smoke({ containerId }: { containerId: ContainerId }) {
       sp.acc = 0;
       if (matRef.current) (matRef.current.uniforms.uColor.value as THREE.Color).copy(sp.color);
     }
-  }), [containerId, pool]);
+  }), [containerId, pool, cap]);
 
   useFrame((state, dt) => {
     const geo = geoRef.current;
@@ -91,8 +95,9 @@ export function Smoke({ containerId }: { containerId: ContainerId }) {
       sp.acc += sp.rate * dt;
       while (sp.acc >= 1) {
         sp.acc -= 1;
-        const p = pool.find((x) => !x.active);
-        if (!p) break;
+        const idx = free.current.take();
+        if (idx === undefined) break;
+        const p = pool[idx];
         p.active = true;
         const r = Math.sqrt(Math.random()) * dims.radius * 0.8;
         const a = Math.random() * Math.PI * 2;
@@ -123,7 +128,7 @@ export function Smoke({ containerId }: { containerId: ContainerId }) {
       const p = pool[i];
       if (!p.active) continue;
       p.age += dt;
-      if (p.age >= p.life) { p.active = false; continue; }
+      if (p.age >= p.life) { p.active = false; free.current.give(i); continue; }
       // 湍流
       p.x += (p.vx + Math.sin(t * 1.6 + p.seed) * 0.012) * dt;
       p.z += (p.vz + Math.cos(t * 1.3 + p.seed * 1.7) * 0.012) * dt;

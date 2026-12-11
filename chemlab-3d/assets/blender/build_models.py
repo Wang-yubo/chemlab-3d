@@ -155,6 +155,8 @@ def text_mesh(name, body, size, mat, extrude=0.00012):
     cu.align_x = "CENTER"
     cu.align_y = "CENTER"
     cu.extrude = extrude
+    # 默认 12 段会让 3cm 高的刻度文字产生大量三角面；4 段足够且体积减半
+    cu.resolution_u = 4
     obj = bpy.data.objects.new(name, cu)
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(mat)

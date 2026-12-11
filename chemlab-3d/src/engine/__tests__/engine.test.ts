@@ -546,3 +546,37 @@ describe('P0 修复：锥形瓶液体几何与设置持久化', () => {
 
 
 });
+
+describe('第二批：中和规则与同源离子修正', () => {
+  it('氨水单独投加不应误判为氨气逸出', () => {
+    const s = pour(beaker(), 'ammonia', 20);
+    const ev = resolve(s, { type: 'pour', reagentId: 'ammonia', amount: 0 });
+    expect(ev).toBeNull();
+  });
+
+  it('氨水 + 氢氧化钠 → 氨气逸出（不同试剂来源）', () => {
+    let s = pour(beaker(), 'ammonia', 20);
+    s = pour(s, 'naoh', 20);
+    const ev = resolve(s, { type: 'pour', reagentId: 'naoh', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected NH3 gas');
+    expect(ev.reaction.products?.[0].formula).toBe('NH₃');
+  });
+
+  it('稀硫酸 + 氢氧化钠 → 通用中和（预设未覆盖的组合）', () => {
+    let s = pour(beaker(), 'h2so4', 20);
+    s = pour(s, 'naoh', 20);
+    const ev = resolve(s, { type: 'pour', reagentId: 'naoh', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected neutralization');
+    expect(ev.reaction.reactionType).toContain('中和');
+    expect(ev.reaction.equation).toContain('H⁺ + OH⁻');
+    expect(ev.reaction.timeline.some((t) => t.effect === 'temperature')).toBe(true);
+  });
+
+  it('预设的 HCl + NaOH 仍优先于通用中和', () => {
+    let s = pour(beaker(), 'hcl', 20);
+    s = pour(s, 'naoh', 20);
+    const ev = resolve(s, { type: 'pour', reagentId: 'naoh', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected preset');
+    expect(ev.reaction.id).toBe('hcl-naoh');
+  });
+});

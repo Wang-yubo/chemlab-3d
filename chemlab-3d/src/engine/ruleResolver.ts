@@ -54,6 +54,18 @@ function precipitateTimeline(color: string, style: 'flocculent' | 'granular', du
   ];
 }
 
+/**
+ * 两个离子必须来自不同试剂才可能反应。
+ * 例：氨水单独存在时同时提供 NH₄⁺ 与 OH⁻，不应判为"铵盐+碱"。
+ */
+function fromDifferentReagents(pool: IonPool, a: string, b: string): boolean {
+  const sa = pool.sources[a] ?? [];
+  const sb = pool.sources[b] ?? [];
+  if (sa.length === 0 || sb.length === 0) return false;
+  const identical = sa.length === sb.length && sa.every((id) => sb.includes(id));
+  return !identical;
+}
+
 function reactantSpecs(ids: string[]): ReactantSpec[] {
   return ids.map((id) => ({ reagent: id, min: ION_MIN }));
 }
@@ -82,6 +94,7 @@ export class RuleResolver implements ReactionResolver {
       if (rule.presetIds.some((p) => fired.has(p))) continue;
       if (existingResidues.has(rule.residueId)) continue;
       if (!hasIon(pool, rule.cation) || !hasIon(pool, rule.anion)) continue;
+      if (!fromDifferentReagents(pool, rule.cation, rule.anion)) continue;
 
       const reagents = [...new Set([...(pool.sources[rule.cation] ?? []), ...(pool.sources[rule.anion] ?? [])])];
       const reaction: Reaction = {
@@ -124,6 +137,7 @@ export class RuleResolver implements ReactionResolver {
       if (fired.has(id)) continue;
       if (rule.presetIds.some((p) => fired.has(p))) continue;
       if (!hasIon(pool, a) || !hasIon(pool, b)) continue;
+      if (!fromDifferentReagents(pool, a, b)) continue;
 
       const reagents = [...new Set([...(pool.sources[a] ?? []), ...(pool.sources[b] ?? [])])];
       const products: Product[] = [{ name: rule.name.replace('（危险）', ''), formula: rule.formula, state: 'gas' }];
@@ -170,6 +184,40 @@ export class RuleResolver implements ReactionResolver {
         specificity: 5,
       };
       return { kind: 'reaction', reaction };
+    }
+
+    // 2b) 通用强酸 + 强碱中和（H⁺ + OH⁻）
+    {
+      const a = 'H+';
+      const b = 'OH-';
+      const totalIon = (pool.amount[a] ?? 0) + (pool.amount[b] ?? 0);
+      const id = `rule-neutralize-${Math.round(totalIon / 10) * 10}`;
+      const already = fired.has(id);
+      if (!already && (pool.amount[a] ?? 0) >= 4 && (pool.amount[b] ?? 0) >= 4
+          && fromDifferentReagents(pool, a, b)) {
+        const reagents = [...new Set([...(pool.sources[a] ?? []), ...(pool.sources[b] ?? [])])];
+        const reaction: Reaction = {
+          id,
+          name: '酸碱中和',
+          reactants: reactantSpecs(reagents),
+          outcome: 'success-compound',
+          reactionType: '规则推演 · 中和',
+          products: [{ name: '水', formula: 'H₂O', state: 'solution' }],
+          equation: 'H⁺ + OH⁻ → H₂O（中和放热）',
+          timeline: [
+            { at: 0, effect: 'temperature', duration: 6, params: { delta: 14 } },
+            { at: 0.8, effect: 'steam', duration: 5, params: { density: 0.25 } },
+            { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          ],
+          resultCard: {
+            what: '溶液温度上升，杯口出现淡淡水汽，没有明显颜色变化。',
+            why: '酸中的 H⁺ 与碱中的 OH⁻ 结合生成水，并放出中和热。无论强酸强碱具体是什么，净反应都是这一条。',
+            funFact: '如果先加一滴酚酞，就能看到红色在接近中和点时突然褪去——这就是滴定终点的判断原理。',
+          },
+          specificity: 7,
+        };
+        return { kind: 'reaction', reaction };
+      }
     }
 
     // 3) 金属置换（活动性顺序）：活泼金属 + 不活泼金属盐溶液
@@ -269,6 +317,7 @@ export class RuleResolver implements ReactionResolver {
       if (rule.presetIds.some((p) => fired.has(p))) continue;
       if (existingResidues.has(rule.residueId)) continue;
       if (!hasIon(pool, rule.cation) || !hasIon(pool, rule.anion)) continue;
+      if (!fromDifferentReagents(pool, rule.cation, rule.anion)) continue;
 
       const reagents = [...new Set([...(pool.sources[rule.cation] ?? []), ...(pool.sources[rule.anion] ?? [])])];
       const reaction: Reaction = {

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { effectBus } from './bus';
+import { IndexPool } from './pool';
 import { useLab, CONTAINER_DIMS, type ContainerId } from '../store/lab';
 import { fillRatio } from '../engine/color';
 
@@ -32,6 +33,8 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
     })),
     [],
   );
+  const free = useRef(new IndexPool(cap));
+  useMemo(() => free.current.reset(cap), [cap]);
   const anim = useRef({
     until: 0, start: 0, settle: 6, style: 'granular' as string,
     color: new THREE.Color('#ffffff'), targetColor: new THREE.Color('#ffffff'),
@@ -44,6 +47,7 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
     if (ev.effect === 'stop-all') {
       anim.current.until = 0;
       pool.forEach((f) => { f.active = false; });
+      free.current.reset(cap);
       // 沉积层保留：从容器状态恢复颜色
       const ps = useLab.getState()[containerId].precipitates;
       if (ps.length > 0) anim.current.color.set(ps[ps.length - 1].color);
@@ -64,10 +68,10 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
       a.growth = 0;
       const count = Math.min(cap, Math.floor(a.amount * 550));
       const surface = fillRatio(useLab.getState()[containerId]) * (dims.height - 0.012);
-      let spawned = 0;
-      for (const f of pool) {
-        if (spawned >= count) break;
-        if (f.active) continue;
+      for (let n = 0; n < count; n++) {
+        const idx = free.current.take();
+        if (idx === undefined) break;
+        const f = pool[idx];
         f.active = true;
         f.settled = false;
         const r = Math.sqrt(Math.random()) * dims.radius * 0.88;
@@ -78,7 +82,6 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
         f.settleAt = a.start + a.settle * 1000 * (0.35 + Math.random() * 0.65);
         f.size = a.style === 'flocculent' ? 1.6 + Math.random() * 1.4 : 0.7 + Math.random() * 0.7;
         f.seed = Math.random() * 100;
-        spawned++;
       }
     }
     if (ev.effect === 'precipitateColor') {
@@ -151,7 +154,7 @@ export function Precipitate({ containerId }: { containerId: ContainerId }) {
         f.ry += dt * 0.6;
       }
       if (now > a.until + 2500 && !f.settled) f.settled = true;
-      if (f.settled && now > a.until + 4000) { f.active = false; continue; } // 并入沉积层
+      if (f.settled && now > a.until + 4000) { f.active = false; free.current.give(i); continue; } // 并入沉积层
       dummy.position.set(f.x, f.y + 0.004, f.z);
       dummy.rotation.set(f.rx, f.ry, f.seed);
       const sc = f.size * (a.style === 'flocculent' ? 1.4 : 1);

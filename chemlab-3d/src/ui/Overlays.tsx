@@ -1,4 +1,5 @@
 import { useLab, type Quality } from '../store/lab';
+import { useEscapeClose } from './useEscapeClose';
 
 /** 顶部提示条。 */
 export function Toast() {
@@ -70,10 +71,17 @@ const ONBOARDING_STEPS = [
 export function Onboarding() {
   const step = useLab((s) => s.onboarding);
   const setStep = useLab((s) => s.setOnboarding);
-  if (step < 0 || step >= ONBOARDING_STEPS.length) return null;
+  const active = step >= 0 && step < ONBOARDING_STEPS.length;
+  useEscapeClose(active, () => setStep(-1));
+  if (!active) return null;
   const s = ONBOARDING_STEPS[step];
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="新手引导"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm"
+    >
       <div className="w-[420px] max-w-[90vw] glass rounded-2xl p-6 border border-cyan-400/30 animate-fade-in">
         <div className="text-lg font-bold text-cyan-100">{s.title}</div>
         <p className="mt-3 text-sm text-slate-200 leading-relaxed">{s.body}</p>
@@ -102,9 +110,15 @@ export function ConfirmIgnite() {
   const show = useLab((s) => s.confirmIgnite);
   const doIgnite = useLab((s) => s.doIgnite);
   const cancel = useLab((s) => s.cancelIgnite);
+  useEscapeClose(show, cancel);
   if (!show) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="强光提示"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55"
+    >
       <div className="w-96 max-w-[90vw] glass rounded-xl p-5 border border-amber-400/40">
         <div className="text-sm font-bold text-amber-200">🔆 强光提示</div>
         <p className="mt-2 text-xs text-slate-200 leading-relaxed">

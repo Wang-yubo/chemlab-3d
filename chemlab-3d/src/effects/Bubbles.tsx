@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { effectBus } from './bus';
+import { IndexPool } from './pool';
 import { useLab, CONTAINER_DIMS, type ContainerId } from '../store/lab';
 import { fillRatio } from '../engine/color';
 
@@ -22,6 +23,8 @@ export function Bubbles({ containerId }: { containerId: ContainerId }) {
     () => Array.from({ length: MAX }, () => ({ active: false, x: 0, y: 0, z: 0, vy: 0, size: 1, seed: Math.random() * 100 })),
     [],
   );
+  const free = useRef(new IndexPool(cap));
+  useMemo(() => free.current.reset(cap), [cap]);
   const spawn = useRef({ until: 0, rate: 0, size: 1, violent: false, nucleation: 'bottom', acc: 0 });
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -29,6 +32,7 @@ export function Bubbles({ containerId }: { containerId: ContainerId }) {
     if (ev.effect === 'stop-all') {
       spawn.current.until = 0;
       pool.forEach((b) => { b.active = false; });
+      free.current.reset(cap);
       return;
     }
     if (ev.effect !== 'bubbles' || ev.containerId !== containerId) return;
@@ -41,7 +45,7 @@ export function Bubbles({ containerId }: { containerId: ContainerId }) {
       nucleation: (p.nucleation as string) ?? 'bottom',
       acc: 0,
     };
-  }), [containerId, pool]);
+  }), [containerId, pool, cap]);
 
   useFrame((state, dt) => {
     const mesh = ref.current;
@@ -57,8 +61,9 @@ export function Bubbles({ containerId }: { containerId: ContainerId }) {
       sp.acc += sp.rate * dt;
       while (sp.acc >= 1) {
         sp.acc -= 1;
-        const b = pool.find((x) => !x.active);
-        if (!b) break;
+        const idx = free.current.take();
+        if (idx === undefined) break;
+        const b = pool[idx];
         b.active = true;
         // 成核：底部随机点或固体表面（中心聚集）
         const r = sp.nucleation === 'solid'
@@ -82,7 +87,7 @@ export function Bubbles({ containerId }: { containerId: ContainerId }) {
       b.y += b.vy * dt;
       b.x += Math.sin(t * 4 + b.seed) * 0.00035;
       b.z += Math.cos(t * 3.4 + b.seed) * 0.00035;
-      if (b.y >= surface - 0.003) { b.active = false; continue; } // 液面破裂
+      if (b.y >= surface - 0.003) { b.active = false; free.current.give(i); continue; } // 液面破裂
       const grow = b.size * (0.7 + (b.y / Math.max(surface, 0.01)) * 0.5);
       dummy.position.set(b.x, b.y + 0.004, b.z);
       dummy.scale.setScalar(grow);

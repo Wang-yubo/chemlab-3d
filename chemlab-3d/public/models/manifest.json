@@ -2,14 +2,14 @@
   {
     "name": "beaker",
     "file": "models/beaker.glb",
-    "bytes": 346496,
-    "tris": 9318
+    "bytes": 177308,
+    "tris": 6246
   },
   {
     "name": "flask",
     "file": "models/flask.glb",
-    "bytes": 240436,
-    "tris": 8246
+    "bytes": 166192,
+    "tris": 6838
   },
   {
     "name": "testtube",

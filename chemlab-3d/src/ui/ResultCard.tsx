@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { useLab } from '../store/lab';
 import { ProductModel } from './ProductModel';
+import { useEscapeClose } from './useEscapeClose';
 
 /** 成果卡 / 失败原因卡。 */
 export function ResultCard() {
@@ -11,6 +12,8 @@ export function ResultCard() {
   const resetLab = useLab((s) => s.resetLab);
   const selected = useLab((s) => s.selected);
   const discovered = useLab((s) => s.discovered);
+  useEscapeClose(!!result, closeResult);
+
   if (!result) return null;
   const r = result.reaction;
   const success = r.outcome.startsWith('success');
