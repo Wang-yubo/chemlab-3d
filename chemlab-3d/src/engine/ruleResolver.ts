@@ -191,6 +191,108 @@ export class RuleResolver implements ReactionResolver {
       }
     }
 
+    // 2a) 氧化还原：高锰酸钾氧化亚铁、碘离子被氧化
+    if (hasIon(pool, 'MnO4-') && hasIon(pool, 'Fe^2+') && hasIon(pool, 'H+')
+        && !fired.has('rule-redox-mnfe')
+        && fromDifferentReagents(pool, 'MnO4-', 'Fe^2+')
+        && fromDifferentReagents(pool, 'Fe^2+', 'H+')) {
+      const reagents = [...new Set([
+        ...(pool.sources['MnO4-'] ?? []),
+        ...(pool.sources['Fe^2+'] ?? []),
+        ...(pool.sources['H+'] ?? []),
+      ])];
+      const reaction: Reaction = {
+        id: 'rule-redox-mnfe',
+        name: '高锰酸钾氧化亚铁（紫色褪去）',
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 氧化还原',
+        products: [
+          { name: '锰离子', formula: 'Mn²⁺', state: 'solution' },
+          { name: '铁离子', formula: 'Fe³⁺', state: 'solution' },
+        ],
+        equation: 'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O',
+        timeline: [
+          { at: 0, effect: 'liquidColor', duration: 4.5, params: { to: '#e6dde3' } },
+          { at: 0, effect: 'temperature', duration: 5, params: { delta: 8 } },
+          { at: 0, effect: 'sound', params: { id: 'fizz' } },
+          { at: 0.4, effect: 'cameraPush', duration: 3 },
+        ],
+        resultCard: {
+          what: '深紫色迅速褪去，溶液变成几乎无色的浅色。',
+          why: '酸性条件下 MnO₄⁻ 是强氧化剂，把 Fe²⁺ 氧化为 Fe³⁺，自身被还原为几乎无色的 Mn²⁺。',
+          funFact: '高锰酸钾滴定法就是靠这个"紫色消失"来判断终点的。',
+        },
+        specificity: 22,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    if (hasIon(pool, 'I-') && hasIon(pool, 'ClO-') && hasIon(pool, 'H+')
+        && !fired.has('rule-redox-iodide-bleach')
+        && fromDifferentReagents(pool, 'I-', 'ClO-')) {
+      const reagents = [...new Set([
+        ...(pool.sources['I-'] ?? []),
+        ...(pool.sources['ClO-'] ?? []),
+        ...(pool.sources['H+'] ?? []),
+      ])];
+      const reaction: Reaction = {
+        id: 'rule-redox-iodide-bleach',
+        name: '碘离子被氧化（溶液变棕黄）',
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 氧化还原',
+        products: [{ name: '碘', formula: 'I₂', state: 'solution', color: '#8a5a2a' }],
+        equation: 'ClO⁻ + 2I⁻ + 2H⁺ → I₂ + Cl⁻ + H₂O',
+        timeline: [
+          { at: 0, effect: 'liquidColor', duration: 3, params: { to: '#8a5a2a' } },
+          { at: 0.2, effect: 'bubbles', duration: 3, params: { rate: 60, size: 0.8 } },
+          { at: 0, effect: 'sound', params: { id: 'fizz' } },
+        ],
+        resultCard: {
+          what: '无色溶液迅速变成棕黄色。',
+          why: '次氯酸根在酸性条件下把 I⁻ 氧化成 I₂；碘单质溶于水呈棕黄色。',
+          funFact: '这就是碘量法：用淀粉作指示剂，碘遇淀粉会变深蓝色。',
+          safety: '碘对皮肤和黏膜有刺激性，废液需回收。',
+        },
+        specificity: 24,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
+    if (hasIon(pool, 'I-') && hasIon(pool, 'Fe^3+')
+        && !fired.has('rule-redox-iodide-fe3')
+        && fromDifferentReagents(pool, 'I-', 'Fe^3+')) {
+      const reagents = [...new Set([
+        ...(pool.sources['I-'] ?? []),
+        ...(pool.sources['Fe^3+'] ?? []),
+      ])];
+      const reaction: Reaction = {
+        id: 'rule-redox-iodide-fe3',
+        name: '铁离子氧化碘离子',
+        reactants: reactantSpecs(reagents),
+        outcome: 'success-compound',
+        reactionType: '规则推演 · 氧化还原',
+        products: [
+          { name: '碘', formula: 'I₂', state: 'solution', color: '#6b4423' },
+          { name: '亚铁离子', formula: 'Fe²⁺', state: 'solution' },
+        ],
+        equation: '2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂',
+        timeline: [
+          { at: 0, effect: 'liquidColor', duration: 3.5, params: { to: '#6b4423' } },
+          { at: 0, effect: 'temperature', duration: 4, params: { delta: 5 } },
+          { at: 0, effect: 'sound', params: { id: 'fizz' } },
+        ],
+        resultCard: {
+          what: '黄色溶液逐渐变为棕褐色。',
+          why: 'Fe³⁺ 的氧化性强于 I₂，把 I⁻ 氧化成 I₂，自身还原为浅绿色的 Fe²⁺。',
+          funFact: '溶液颜色是棕黄（碘）与浅绿（Fe²⁺）的叠加。',
+        },
+        specificity: 22,
+      };
+      return { kind: 'reaction', reaction };
+    }
+
     // 2) 气体（含剧毒氯气）
     for (const rule of GAS_RULES) {
       const [a, b] = rule.ions;

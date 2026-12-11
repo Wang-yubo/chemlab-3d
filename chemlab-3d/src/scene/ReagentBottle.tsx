@@ -3,12 +3,22 @@ import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Reagent } from '../engine/types';
 import { useLab } from '../store/lab';
+import { REAGENTS } from '../engine/resolver';
 import { dragState } from '../interaction/dragState';
 
-/** 第 i 个试剂瓶在架上的位置。 */
+const ROW1 = 14;
+
+/**
+ * 第 i 个试剂瓶在架上的位置。
+ * 第一排固定 14 个；第二排按剩余数量自适应间距（最宽 ±1.2m），
+ * 试剂增加时不会越出架面或与立柱相撞。
+ */
 export function bottlePosition(i: number): [number, number, number] {
-  if (i < 14) return [-1.2 + i * 0.185, 0.054, -0.48];
-  return [-1.11 + (i - 14) * 0.185, 0.264, -0.66];
+  if (i < ROW1) return [-1.2 + i * 0.185, 0.054, -0.48];
+  const count = Math.max(1, REAGENTS.length - ROW1);
+  const spacing = Math.min(0.185, 2.4 / Math.max(1, count - 1));
+  const start = -((count - 1) * spacing) / 2;
+  return [start + (i - ROW1) * spacing, 0.264, -0.66];
 }
 
 export function ReagentBottle({ reg, index }: { reg: Reagent; index: number }) {

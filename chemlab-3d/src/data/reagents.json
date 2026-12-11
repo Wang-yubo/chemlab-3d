@@ -1,29 +1,483 @@
 [
-  { "id": "hcl", "name": "稀盐酸", "formula": "HCl", "category": "acid", "state": "liquid", "color": "#d7e4ea", "concentration": "1 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "无色透明液体，胃酸的主要成分，实验室常用强酸。" },
-  { "id": "h2so4", "name": "稀硫酸", "formula": "H₂SO₄", "category": "acid", "state": "liquid", "color": "#d7e4ea", "concentration": "1 mol/L", "hazard": ["corrosive"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "无色油状液体，工业之母，稀释放热明显。" },
-  { "id": "acetic", "name": "醋酸", "formula": "CH₃COOH", "category": "acid", "state": "liquid", "color": "#d9e6e2", "concentration": "2 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "食醋的主要成分，有刺激性酸味的弱酸。" },
-  { "id": "hno3", "name": "浓硝酸", "formula": "HNO₃", "category": "acid", "state": "liquid", "color": "#e8e3c0", "concentration": "16 mol/L", "hazard": ["corrosive", "oxidizer"], "bottleCapacity": 100, "pourRate": 10, "defaultDose": 5, "dispenser": "bottle", "description": "微黄色发烟强酸，强氧化剂，遇有机物可能剧烈反应！" },
-  { "id": "naoh", "name": "氢氧化钠溶液", "formula": "NaOH", "category": "base", "state": "liquid", "color": "#d7e4ea", "concentration": "1 mol/L", "hazard": ["corrosive"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "无色强碱溶液，俗称烧碱、火碱，溶解放热。" },
-  { "id": "limewater", "name": "澄清石灰水", "formula": "Ca(OH)₂", "category": "base", "state": "liquid", "color": "#dbe7ec", "concentration": "饱和", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "氢氧化钙的澄清水溶液，检验二氧化碳的经典试剂。" },
-  { "id": "ammonia", "name": "氨水", "formula": "NH₃·H₂O", "category": "base", "state": "liquid", "color": "#d7e4ea", "concentration": "2 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "有强烈刺激性气味的弱碱溶液，易挥发。" },
-  { "id": "cuso4", "name": "硫酸铜溶液", "formula": "CuSO₄", "category": "salt", "state": "liquid", "color": "#1e6fd9", "concentration": "0.5 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "蓝色透明溶液，配制农药波尔多液的原料。" },
-  { "id": "nacl", "name": "氯化钠溶液", "formula": "NaCl", "category": "salt", "state": "liquid", "color": "#d7e4ea", "concentration": "1 mol/L", "hazard": [], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "食盐水，无色透明，化学性质稳定。" },
-  { "id": "agno3", "name": "硝酸银溶液", "formula": "AgNO₃", "category": "salt", "state": "liquid", "color": "#d7e4ea", "concentration": "0.5 mol/L", "hazard": ["corrosive", "irritant"], "bottleCapacity": 100, "pourRate": 15, "defaultDose": 10, "dispenser": "bottle", "description": "无色溶液，见光易分解，检验氯离子的好帮手。" },
-  { "id": "na2co3", "name": "碳酸钠溶液", "formula": "Na₂CO₃", "category": "salt", "state": "liquid", "color": "#d7e4ea", "concentration": "1 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "俗称纯碱、苏打，水溶液显碱性，遇酸产生二氧化碳。" },
-  { "id": "fecl3", "name": "氯化铁溶液", "formula": "FeCl₃", "category": "salt", "state": "liquid", "color": "#c98a2d", "concentration": "0.5 mol/L", "hazard": ["irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "黄色溶液，蚀刻铜电路板的常用试剂。" },
-  { "id": "bacl2", "name": "氯化钡溶液", "formula": "BaCl₂", "category": "salt", "state": "liquid", "color": "#d7e4ea", "concentration": "0.5 mol/L", "hazard": ["toxic"], "bottleCapacity": 100, "pourRate": 15, "defaultDose": 10, "dispenser": "bottle", "description": "无色溶液，可溶性钡盐有剧毒，检验硫酸根离子。" },
-  { "id": "kmno4", "name": "高锰酸钾溶液", "formula": "KMnO₄", "category": "oxidizer", "state": "liquid", "color": "#6a1b9a", "concentration": "0.1 mol/L", "hazard": ["oxidizer", "irritant"], "bottleCapacity": 250, "pourRate": 15, "defaultDose": 10, "dispenser": "bottle", "description": "深紫色强氧化剂溶液，俗称灰锰氧，消毒防腐。" },
-  { "id": "h2o2", "name": "过氧化氢", "formula": "H₂O₂", "category": "oxidizer", "state": "liquid", "color": "#d7e4ea", "concentration": "3%", "hazard": ["oxidizer", "irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "俗称双氧水，遇二氧化锰迅速分解放出氧气。" },
-  { "id": "bleach", "name": "84 消毒液", "formula": "NaClO", "category": "oxidizer", "state": "liquid", "color": "#d8e8c8", "concentration": "5%", "hazard": ["corrosive", "irritant"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "淡黄绿色消毒液。严禁与洁厕灵混用，会产生剧毒氯气！" },
-  { "id": "na", "name": "金属钠", "formula": "Na", "category": "metal", "state": "solid", "color": "#c8ccd2", "hazard": ["flammable", "corrosive"], "bottleCapacity": 50, "pourRate": 1, "defaultDose": 0.5, "dispenser": "spatula", "flammable": true, "description": "银白色极活泼金属，保存在煤油中，遇水剧烈反应甚至爆炸！" },
-  { "id": "mg", "name": "镁条", "formula": "Mg", "category": "metal", "state": "solid", "color": "#b8bcc0", "hazard": ["flammable"], "bottleCapacity": 50, "pourRate": 1, "defaultDose": 0.5, "dispenser": "spatula", "flammable": true, "description": "银白色轻金属，点燃发出耀眼白光，生成白色氧化镁。" },
-  { "id": "zn", "name": "锌粒", "formula": "Zn", "category": "metal", "state": "solid", "color": "#9aa0a6", "hazard": [], "bottleCapacity": 100, "pourRate": 3, "defaultDose": 3, "dispenser": "spatula", "description": "青灰色金属颗粒，实验室制取氢气的常用金属。" },
-  { "id": "fe", "name": "铁钉", "formula": "Fe", "category": "metal", "state": "solid", "color": "#5a5f66", "hazard": [], "bottleCapacity": 100, "pourRate": 5, "defaultDose": 5, "dispenser": "spatula", "description": "深灰色金属，与稀酸反应较慢，潮湿空气中易生锈。" },
-  { "id": "cu", "name": "铜片", "formula": "Cu", "category": "metal", "state": "solid", "color": "#b87333", "hazard": [], "bottleCapacity": 100, "pourRate": 5, "defaultDose": 3, "dispenser": "spatula", "description": "紫红色金属，活动性排在氢之后，不与稀盐酸反应。" },
-  { "id": "phenolphthalein", "name": "酚酞指示剂", "formula": "C₂₀H₁₄O₄", "category": "indicator", "state": "liquid", "color": "#e8e2d8", "concentration": "1% 乙醇溶液", "hazard": ["irritant"], "bottleCapacity": 30, "pourRate": 0.5, "defaultDose": 1, "dispenser": "dropper", "description": "无色指示剂，遇碱变红（pH>8.2），酸性中性无色。" },
-  { "id": "litmus", "name": "紫色石蕊试液", "formula": "石蕊", "category": "indicator", "state": "liquid", "color": "#7b4fa0", "concentration": "0.5%", "hazard": [], "bottleCapacity": 30, "pourRate": 0.5, "defaultDose": 1, "dispenser": "dropper", "description": "紫色指示剂，遇酸变红、遇碱变蓝。" },
-  { "id": "water", "name": "蒸馏水", "formula": "H₂O", "category": "other", "state": "liquid", "color": "#cfe4ee", "hazard": [], "bottleCapacity": 500, "pourRate": 30, "defaultDose": 50, "dispenser": "bottle", "description": "纯净的水，最常用的溶剂，稀释与对照实验必备。" },
-  { "id": "ethanol", "name": "乙醇", "formula": "C₂H₅OH", "category": "organic", "state": "liquid", "color": "#d7e4ea", "concentration": "95%", "hazard": ["flammable"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "flammable": true, "description": "俗称酒精，无色易燃液体，点燃产生蓝色火焰。" },
-  { "id": "mno2", "name": "二氧化锰", "formula": "MnO₂", "category": "other", "state": "solid", "color": "#2a2a2e", "hazard": ["irritant"], "bottleCapacity": 100, "pourRate": 1, "defaultDose": 1, "dispenser": "spatula", "description": "黑色粉末，过氧化氢分解的高效催化剂，反应前后不消耗。" },
-  { "id": "toilet-cleaner", "name": "洁厕灵", "formula": "HCl 型", "category": "acid", "state": "liquid", "color": "#bcd8e8", "concentration": "约 5% HCl", "hazard": ["corrosive"], "bottleCapacity": 250, "pourRate": 20, "defaultDose": 20, "dispenser": "bottle", "description": "盐酸型清洁剂。严禁与 84 消毒液混用，会产生剧毒氯气！" }
+  {
+    "id": "hcl",
+    "name": "稀盐酸",
+    "formula": "HCl",
+    "category": "acid",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "1 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "无色透明液体，胃酸的主要成分，实验室常用强酸。"
+  },
+  {
+    "id": "h2so4",
+    "name": "稀硫酸",
+    "formula": "H₂SO₄",
+    "category": "acid",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "1 mol/L",
+    "hazard": [
+      "corrosive"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "无色油状液体，工业之母，稀释放热明显。"
+  },
+  {
+    "id": "acetic",
+    "name": "醋酸",
+    "formula": "CH₃COOH",
+    "category": "acid",
+    "state": "liquid",
+    "color": "#d9e6e2",
+    "concentration": "2 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "食醋的主要成分，有刺激性酸味的弱酸。"
+  },
+  {
+    "id": "hno3",
+    "name": "浓硝酸",
+    "formula": "HNO₃",
+    "category": "acid",
+    "state": "liquid",
+    "color": "#e8e3c0",
+    "concentration": "16 mol/L",
+    "hazard": [
+      "corrosive",
+      "oxidizer"
+    ],
+    "bottleCapacity": 100,
+    "pourRate": 10,
+    "defaultDose": 5,
+    "dispenser": "bottle",
+    "description": "微黄色发烟强酸，强氧化剂，遇有机物可能剧烈反应！"
+  },
+  {
+    "id": "naoh",
+    "name": "氢氧化钠溶液",
+    "formula": "NaOH",
+    "category": "base",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "1 mol/L",
+    "hazard": [
+      "corrosive"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "无色强碱溶液，俗称烧碱、火碱，溶解放热。"
+  },
+  {
+    "id": "limewater",
+    "name": "澄清石灰水",
+    "formula": "Ca(OH)₂",
+    "category": "base",
+    "state": "liquid",
+    "color": "#dbe7ec",
+    "concentration": "饱和",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "氢氧化钙的澄清水溶液，检验二氧化碳的经典试剂。"
+  },
+  {
+    "id": "ammonia",
+    "name": "氨水",
+    "formula": "NH₃·H₂O",
+    "category": "base",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "2 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "有强烈刺激性气味的弱碱溶液，易挥发。"
+  },
+  {
+    "id": "cuso4",
+    "name": "硫酸铜溶液",
+    "formula": "CuSO₄",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#1e6fd9",
+    "concentration": "0.5 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "蓝色透明溶液，配制农药波尔多液的原料。"
+  },
+  {
+    "id": "nacl",
+    "name": "氯化钠溶液",
+    "formula": "NaCl",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "1 mol/L",
+    "hazard": [],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "食盐水，无色透明，化学性质稳定。"
+  },
+  {
+    "id": "agno3",
+    "name": "硝酸银溶液",
+    "formula": "AgNO₃",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "0.5 mol/L",
+    "hazard": [
+      "corrosive",
+      "irritant"
+    ],
+    "bottleCapacity": 100,
+    "pourRate": 15,
+    "defaultDose": 10,
+    "dispenser": "bottle",
+    "description": "无色溶液，见光易分解，检验氯离子的好帮手。"
+  },
+  {
+    "id": "na2co3",
+    "name": "碳酸钠溶液",
+    "formula": "Na₂CO₃",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "1 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "俗称纯碱、苏打，水溶液显碱性，遇酸产生二氧化碳。"
+  },
+  {
+    "id": "fecl3",
+    "name": "氯化铁溶液",
+    "formula": "FeCl₃",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#c98a2d",
+    "concentration": "0.5 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "黄色溶液，蚀刻铜电路板的常用试剂。"
+  },
+  {
+    "id": "bacl2",
+    "name": "氯化钡溶液",
+    "formula": "BaCl₂",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "0.5 mol/L",
+    "hazard": [
+      "toxic"
+    ],
+    "bottleCapacity": 100,
+    "pourRate": 15,
+    "defaultDose": 10,
+    "dispenser": "bottle",
+    "description": "无色溶液，可溶性钡盐有剧毒，检验硫酸根离子。"
+  },
+  {
+    "id": "kmno4",
+    "name": "高锰酸钾溶液",
+    "formula": "KMnO₄",
+    "category": "oxidizer",
+    "state": "liquid",
+    "color": "#6a1b9a",
+    "concentration": "0.1 mol/L",
+    "hazard": [
+      "oxidizer",
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 15,
+    "defaultDose": 10,
+    "dispenser": "bottle",
+    "description": "深紫色强氧化剂溶液，俗称灰锰氧，消毒防腐。"
+  },
+  {
+    "id": "h2o2",
+    "name": "过氧化氢",
+    "formula": "H₂O₂",
+    "category": "oxidizer",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "3%",
+    "hazard": [
+      "oxidizer",
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "俗称双氧水，遇二氧化锰迅速分解放出氧气。"
+  },
+  {
+    "id": "bleach",
+    "name": "84 消毒液",
+    "formula": "NaClO",
+    "category": "oxidizer",
+    "state": "liquid",
+    "color": "#d8e8c8",
+    "concentration": "5%",
+    "hazard": [
+      "corrosive",
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "淡黄绿色消毒液。严禁与洁厕灵混用，会产生剧毒氯气！"
+  },
+  {
+    "id": "na",
+    "name": "金属钠",
+    "formula": "Na",
+    "category": "metal",
+    "state": "solid",
+    "color": "#c8ccd2",
+    "hazard": [
+      "flammable",
+      "corrosive"
+    ],
+    "bottleCapacity": 50,
+    "pourRate": 1,
+    "defaultDose": 0.5,
+    "dispenser": "spatula",
+    "flammable": true,
+    "description": "银白色极活泼金属，保存在煤油中，遇水剧烈反应甚至爆炸！"
+  },
+  {
+    "id": "mg",
+    "name": "镁条",
+    "formula": "Mg",
+    "category": "metal",
+    "state": "solid",
+    "color": "#b8bcc0",
+    "hazard": [
+      "flammable"
+    ],
+    "bottleCapacity": 50,
+    "pourRate": 1,
+    "defaultDose": 0.5,
+    "dispenser": "spatula",
+    "flammable": true,
+    "description": "银白色轻金属，点燃发出耀眼白光，生成白色氧化镁。"
+  },
+  {
+    "id": "zn",
+    "name": "锌粒",
+    "formula": "Zn",
+    "category": "metal",
+    "state": "solid",
+    "color": "#9aa0a6",
+    "hazard": [],
+    "bottleCapacity": 100,
+    "pourRate": 3,
+    "defaultDose": 3,
+    "dispenser": "spatula",
+    "description": "青灰色金属颗粒，实验室制取氢气的常用金属。"
+  },
+  {
+    "id": "fe",
+    "name": "铁钉",
+    "formula": "Fe",
+    "category": "metal",
+    "state": "solid",
+    "color": "#5a5f66",
+    "hazard": [],
+    "bottleCapacity": 100,
+    "pourRate": 5,
+    "defaultDose": 5,
+    "dispenser": "spatula",
+    "description": "深灰色金属，与稀酸反应较慢，潮湿空气中易生锈。"
+  },
+  {
+    "id": "cu",
+    "name": "铜片",
+    "formula": "Cu",
+    "category": "metal",
+    "state": "solid",
+    "color": "#b87333",
+    "hazard": [],
+    "bottleCapacity": 100,
+    "pourRate": 5,
+    "defaultDose": 3,
+    "dispenser": "spatula",
+    "description": "紫红色金属，活动性排在氢之后，不与稀盐酸反应。"
+  },
+  {
+    "id": "phenolphthalein",
+    "name": "酚酞指示剂",
+    "formula": "C₂₀H₁₄O₄",
+    "category": "indicator",
+    "state": "liquid",
+    "color": "#e8e2d8",
+    "concentration": "1% 乙醇溶液",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 30,
+    "pourRate": 0.5,
+    "defaultDose": 1,
+    "dispenser": "dropper",
+    "description": "无色指示剂，遇碱变红（pH>8.2），酸性中性无色。"
+  },
+  {
+    "id": "litmus",
+    "name": "紫色石蕊试液",
+    "formula": "石蕊",
+    "category": "indicator",
+    "state": "liquid",
+    "color": "#7b4fa0",
+    "concentration": "0.5%",
+    "hazard": [],
+    "bottleCapacity": 30,
+    "pourRate": 0.5,
+    "defaultDose": 1,
+    "dispenser": "dropper",
+    "description": "紫色指示剂，遇酸变红、遇碱变蓝。"
+  },
+  {
+    "id": "water",
+    "name": "蒸馏水",
+    "formula": "H₂O",
+    "category": "other",
+    "state": "liquid",
+    "color": "#cfe4ee",
+    "hazard": [],
+    "bottleCapacity": 500,
+    "pourRate": 30,
+    "defaultDose": 50,
+    "dispenser": "bottle",
+    "description": "纯净的水，最常用的溶剂，稀释与对照实验必备。"
+  },
+  {
+    "id": "ethanol",
+    "name": "乙醇",
+    "formula": "C₂H₅OH",
+    "category": "organic",
+    "state": "liquid",
+    "color": "#d7e4ea",
+    "concentration": "95%",
+    "hazard": [
+      "flammable"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "flammable": true,
+    "description": "俗称酒精，无色易燃液体，点燃产生蓝色火焰。"
+  },
+  {
+    "id": "mno2",
+    "name": "二氧化锰",
+    "formula": "MnO₂",
+    "category": "other",
+    "state": "solid",
+    "color": "#2a2a2e",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 100,
+    "pourRate": 1,
+    "defaultDose": 1,
+    "dispenser": "spatula",
+    "description": "黑色粉末，过氧化氢分解的高效催化剂，反应前后不消耗。"
+  },
+  {
+    "id": "toilet-cleaner",
+    "name": "洁厕灵",
+    "formula": "HCl 型",
+    "category": "acid",
+    "state": "liquid",
+    "color": "#bcd8e8",
+    "concentration": "约 5% HCl",
+    "hazard": [
+      "corrosive"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "盐酸型清洁剂。严禁与 84 消毒液混用，会产生剧毒氯气！"
+  },
+  {
+    "id": "feso4",
+    "name": "硫酸亚铁溶液",
+    "formula": "FeSO₄",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#9fc79a",
+    "concentration": "0.5 mol/L",
+    "hazard": [
+      "irritant"
+    ],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "浅绿色溶液，Fe²⁺ 易被氧化，是检验氧化剂的常用还原剂。"
+  },
+  {
+    "id": "ki",
+    "name": "碘化钾溶液",
+    "formula": "KI",
+    "category": "salt",
+    "state": "liquid",
+    "color": "#dfe8ea",
+    "concentration": "0.5 mol/L",
+    "hazard": [],
+    "bottleCapacity": 250,
+    "pourRate": 20,
+    "defaultDose": 20,
+    "dispenser": "bottle",
+    "description": "无色溶液，遇氧化剂析出棕黄色碘单质，是经典的碘量法试剂。"
+  }
 ]

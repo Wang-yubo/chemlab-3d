@@ -28,8 +28,8 @@ describe('数据完整性', () => {
   it('反应库不少于 24 条', () => {
     expect(REACTIONS.length).toBeGreaterThanOrEqual(24);
   });
-  it('试剂库 27 种且 id 唯一', () => {
-    expect(Object.keys(REAGENT_MAP).length).toBe(27);
+  it('试剂库 29 种且 id 唯一', () => {
+    expect(Object.keys(REAGENT_MAP).length).toBe(29);
   });
   it('每条反应都有时间线与结果卡', () => {
     for (const r of REACTIONS) {
@@ -638,5 +638,53 @@ describe('第三批：氧化还原与络合溶解', () => {
     const s = pour(beaker(), 'ammonia', 10);
     const ev = resolve(s, { type: 'pour', reagentId: 'ammonia', amount: 0 });
     expect(ev).toBeNull();
+  });
+});
+
+describe('第四批：新增试剂与氧化还原规则', () => {
+  it('KMnO₄ + FeSO₄ + 稀硫酸 → 紫色褪去', () => {
+    let s = pour(beaker(), 'h2so4', 10);
+    s = pour(s, 'feso4', 10);
+    s = pour(s, 'kmno4', 5);
+    const ev = resolve(s, { type: 'pour', reagentId: 'kmno4', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected MnO4/Fe2+ redox');
+    expect(ev.reaction.id).toBe('rule-redox-mnfe');
+    expect(ev.reaction.equation).toContain('MnO₄⁻');
+    expect(ev.reaction.timeline.some((t) => t.effect === 'liquidColor')).toBe(true);
+  });
+
+  it('KI + 84 消毒液 + 盐酸 → 生成碘（优先于氯气）', () => {
+    let s = pour(beaker(), 'ki', 10);
+    s = pour(s, 'bleach', 10);
+    s = pour(s, 'hcl', 10);
+    const ev = resolve(s, { type: 'pour', reagentId: 'hcl', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected iodide oxidation');
+    expect(ev.reaction.id).toBe('rule-redox-iodide-bleach');
+    expect(ev.reaction.products?.[0].formula).toBe('I₂');
+  });
+
+  it('没有碘离子时，84 + 盐酸仍生成氯气', () => {
+    let s = pour(beaker(), 'bleach', 10);
+    s = pour(s, 'hcl', 10);
+    const ev = resolve(s, { type: 'pour', reagentId: 'hcl', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected chlorine');
+    expect(ev.reaction.hazardType).toBe('toxic');
+  });
+
+  it('FeCl₃ + KI → 铁离子氧化碘离子', () => {
+    let s = pour(beaker(), 'fecl3', 10);
+    s = pour(s, 'ki', 10);
+    const ev = resolve(s, { type: 'pour', reagentId: 'ki', amount: 0 });
+    if (ev?.kind !== 'reaction') throw new Error('expected Fe3+/I- redox');
+    expect(ev.reaction.id).toBe('rule-redox-iodide-fe3');
+  });
+
+  it('新试剂离子可正常解析（Fe²⁺ / I⁻）', () => {
+    const feso4 = REAGENT_MAP.feso4;
+    const ki = REAGENT_MAP.ki;
+    expect(feso4.formula).toBe('FeSO₄');
+    expect(ki.formula).toBe('KI');
+    expect(feso4.state).toBe('liquid');
+    expect(ki.state).toBe('liquid');
   });
 });

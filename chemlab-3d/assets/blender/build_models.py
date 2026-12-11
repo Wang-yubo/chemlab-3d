@@ -366,7 +366,9 @@ def make_label_band(name, radius, z0, z1, span):
         rows.append(row)
     for i in range(seg):
         f = bm.faces.new((rows[0][i], rows[1][i], rows[1][i + 1], rows[0][i + 1]))
-        u0, u1 = i / seg, (i + 1) / seg
+        # 弧带按角度递增生成；视角下这对应从右到左。
+        # 纹理 u=0 应落在观察者左侧，因此需要反向映射，否则标签文字镜像。
+        u0, u1 = 1 - i / seg, 1 - (i + 1) / seg
         loops = list(f.loops)
         loops[0][uv_layer].uv = (u0, 0)
         loops[1][uv_layer].uv = (u0, 1)

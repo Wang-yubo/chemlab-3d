@@ -21,6 +21,8 @@ export const REAGENT_IONS: Record<string, Record<string, number>> = {
   ammonia: { 'NH4+': 1, 'OH-': 1 },
   bleach: { 'Na+': 1, 'ClO-': 1 },
   acetic: { 'H+': 1, 'CH3COO-': 1 },
+  feso4: { 'Fe^2+': 1, 'SO4^2-': 1 },
+  ki: { 'K+': 1, 'I-': 1 },
 };
 
 export interface PrecipitateRule {
@@ -184,7 +186,7 @@ export const ION_LABEL: Record<string, string> = {
   'H+': 'H⁺', 'Na+': 'Na⁺', 'K+': 'K⁺', 'Ag+': 'Ag⁺', 'NH4+': 'NH₄⁺',
   'Ca^2+': 'Ca²⁺', 'Ba^2+': 'Ba²⁺', 'Cu^2+': 'Cu²⁺', 'Fe^3+': 'Fe³⁺',
   'Mg^2+': 'Mg²⁺', 'Zn^2+': 'Zn²⁺', 'Fe^2+': 'Fe²⁺',
-  'OH-': 'OH⁻', 'Cl-': 'Cl⁻', 'SO4^2-': 'SO₄²⁻', 'CO3^2-': 'CO₃²⁻',
+  'OH-': 'OH⁻', 'Cl-': 'Cl⁻', 'I-': 'I⁻', 'SO4^2-': 'SO₄²⁻', 'CO3^2-': 'CO₃²⁻',
   'NO3-': 'NO₃⁻', 'MnO4-': 'MnO₄⁻', 'ClO-': 'ClO⁻', 'CH3COO-': 'CH₃COO⁻',
 };
 
