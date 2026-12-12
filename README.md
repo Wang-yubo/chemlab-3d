@@ -1,5 +1,9 @@
 # ChemLab 3D · 浏览器里的 3D 化学操作台
 
+[![Deploy to GitHub Pages](https://github.com/Wang-yubo/chemlab-3d/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Wang-yubo/chemlab-3d/actions/workflows/deploy-pages.yml)
+
+**在线演示：<https://wang-yubo.github.io/chemlab-3d/>**
+
 拖拽试剂、倾倒投料、控制加热/搅拌/点燃，由数据驱动的反应引擎判定结果，播放现象动画——成功得到化合物成果卡，失败播放爆炸/毒气/开裂等动画并给出原因。
 
 ![操作台](chemlab-3d/assets/blender/previews/bench.png)
