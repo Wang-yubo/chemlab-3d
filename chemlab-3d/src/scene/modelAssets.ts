@@ -7,14 +7,17 @@ import { createGlassMaterial } from './glass';
 import { labelTexture } from './textures';
 
 /** Blender 导出的 GLB 资源（assets/blender/build_models.py 生成）。 */
+/** 资源前缀：GitHub Pages 部署在 /<repo>/ 子路径下，必须使用 BASE_URL。 */
+const asset = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
+
 export const MODEL_URLS = {
-  beaker: '/models/beaker.glb',
-  flask: '/models/flask.glb',
-  testtube: '/models/testtube.glb',
-  bottle: '/models/bottle.glb',
-  cap: '/models/cap.glb',
-  stir_rod: '/models/stir_rod.glb',
-  bench: '/models/bench.glb',
+  beaker: asset('models/beaker.glb'),
+  flask: asset('models/flask.glb'),
+  testtube: asset('models/testtube.glb'),
+  bottle: asset('models/bottle.glb'),
+  cap: asset('models/cap.glb'),
+  stir_rod: asset('models/stir_rod.glb'),
+  bench: asset('models/bench.glb'),
 } as const;
 
 export type ModelKind = keyof typeof MODEL_URLS;
